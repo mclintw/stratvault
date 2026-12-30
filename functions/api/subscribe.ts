@@ -1,0 +1,43 @@
+interface Env {
+  BEEHIIV_API_KEY?: string;
+  BEEHIIV_PUBLICATION_ID?: string;
+}
+
+export async function onRequestPost(context: { request: Request; env: Env }) {
+  try {
+    const body = (await context.request.json()) as { email?: string };
+    const email = String(body?.email ?? "").trim().toLowerCase();
+
+    if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+      return Response.json(
+        { error: "Please enter a valid email address." },
+        { status: 400 }
+      );
+    }
+
+    if (context.env.BEEHIIV_API_KEY && context.env.BEEHIIV_PUBLICATION_ID) {
+      await fetch(
+        `https://api.beehiiv.com/v2/publications/${context.env.BEEHIIV_PUBLICATION_ID}/subscriptions`,
+        {
+          method: "POST",
+          headers: {
+            Authorization: `Bearer ${context.env.BEEHIIV_API_KEY}`,
+            "Content-Type": "application/json",
+          },
+          body: JSON.stringify({
+            email,
+            reactivate_existing: true,
+            send_welcome_email: true,
+          }),
+        }
+      );
+    }
+
+    return Response.json({ ok: true });
+  } catch {
+    return Response.json(
+      { error: "Unable to process subscription right now." },
+      { status: 500 }
+    );
+  }
+}

@@ -2,8 +2,11 @@ import type { MetadataRoute } from "next";
 import { getAllStrategies } from "@/lib/strategies";
 import { CATEGORIES } from "@/data/categories";
 
+export const dynamic = "force-static";
+
 export default function sitemap(): MetadataRoute.Sitemap {
-  const baseUrl = "https://stratvault.io"; // Update with your custom domain
+  const baseUrl =
+    process.env.NEXT_PUBLIC_SITE_URL || "https://stratvault.leadhigh.ai";
 
   const staticPages: MetadataRoute.Sitemap = [
     { url: baseUrl, lastModified: new Date(), changeFrequency: "weekly", priority: 1 },
