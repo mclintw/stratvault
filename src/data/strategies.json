@@ -1,0 +1,3682 @@
+[
+  {
+    "slug": "dual-momentum-gem",
+    "name": "Global Equities Momentum (GEM / Dual Momentum)",
+    "shortName": "Dual Momentum (GEM)",
+    "tagline": "Combines relative equity strength with an absolute Treasury trend filter to sidestep major bear markets.",
+    "summary": "Popularized by Gary Antonacci, Dual Momentum rotates monthly between US stocks (SPY), international stocks (VEU), and aggregate bonds (AGG) using 12-month trailing total returns. It captures upside during global bull regimes while shifting into bonds when equities underperform T-bills.",
+    "category": "momentum",
+    "assetClass": "US ETFs",
+    "tickers": [
+      "SPY",
+      "VEU",
+      "AGG",
+      "BIL"
+    ],
+    "frequency": "Monthly",
+    "difficulty": "Beginner",
+    "featured": true,
+    "upvotes": 412,
+    "authorOrSource": "Gary Antonacci — Dual Momentum Investing (2014)",
+    "metrics": {
+      "cagr": 8.9,
+      "maxDrawdown": -19.5,
+      "sharpe": 0.75,
+      "winRate": 65,
+      "period": "2013–2026 (Yahoo Live)",
+      "benchmarkCagr": 14.0
+    },
+    "equityCurve": [
+      100.0,
+      128.9,
+      147.6,
+      139.7,
+      172.5,
+      158.5,
+      178.8,
+      231.1,
+      202.1,
+      253.7,
+      296.3,
+      327.2
+    ],
+    "entryRules": [
+      "At the close of the last trading day of each month, compute the 12-month total return of SPY, VEU, and BIL (T-Bills).",
+      "Absolute Momentum check: If SPY 12-month return > BIL 12-month return, stay in equities.",
+      "Relative Momentum check: Allocate 100% to whichever of SPY or VEU has the higher 12-month return."
+    ],
+    "exitRules": [
+      "If SPY 12-month return <= BIL 12-month return, rotate 100% into AGG (or short-term Treasuries SHY/IEF) for the next month.",
+      "Re-evaluate strictly once per month to avoid mid-month whipsaw."
+    ],
+    "positionSizing": "100% single-asset allocation per monthly rebalance (or split 50/50 across 6M and 12M lookbacks to reduce timing luck).",
+    "whenItWorks": [
+      "Prolonged secular bear markets (2000–2002 dot-com bust, 2008 GFC) where cash/bond switching preserves capital.",
+      "Multi-year leadership cycles between US and international equities."
+    ],
+    "whenItFails": [
+      "V-shaped crashes (e.g., March 2020) where a 12-month lookback reacts late on the way down and back up.",
+      "Simultaneous stock and bond bear markets like 2022 (mitigated by using BIL/SHY instead of AGG as the safe harbor)."
+    ],
+    "pythonCode": "import yfinance as yf\nimport pandas as pd\n\ntickers = ['SPY', 'VEU', 'AGG', 'BIL']\nprices = yf.download(tickers, start='2008-01-01', auto_adjust=True)['Close']\nmonthly = prices.resample('ME').last()\nret_12m = monthly.pct_change(12)\n\nsignals = []\nfor dt, row in ret_12m.dropna().iterrows():\n    if row['SPY'] > row['BIL']:\n        pick = 'SPY' if row['SPY'] >= row['VEU'] else 'VEU'\n    else:\n        pick = 'AGG'\n    signals.append((dt, pick))\n\nsig_df = pd.DataFrame(signals, columns=['Date', 'Asset']).set_index('Date')\nprint(sig_df.tail(12))",
+    "pineScript": "//@version=5\nstrategy('Dual Momentum (GEM) Reference', overlay=true, default_qty_type=strategy.percent_of_equity, default_qty_value=100)\nlookback = input.int(252, '12M Lookback (Trading Days)')\nspyRet = request.security('SPY', 'D', close / close[lookback] - 1)\nveuRet = request.security('VEU', 'D', close / close[lookback] - 1)\nbilRet = request.security('BIL', 'D', close / close[lookback] - 1)\nisMonthEnd = month != month[1]\nif isMonthEnd\n    if spyRet > bilRet and spyRet >= veuRet\n        strategy.entry('Long SPY', strategy.long)\n    else\n        strategy.close('Long SPY')",
+    "tags": [
+      "ETF Rotation",
+      "Monthly",
+      "Bear Market Protection",
+      "Gary Antonacci"
+    ]
+  },
+  {
+    "slug": "connors-rsi2-mean-reversion",
+    "name": "Connors RSI(2) Mean Reversion",
+    "shortName": "Connors RSI(2)",
+    "tagline": "Buys extreme 2-period RSI panics in SPY/QQQ above the 200-day moving average and exits on the first bounce.",
+    "summary": "Developed by Larry Connors and Cesar Alvarez, RSI(2) exploits short-term emotional selling in liquid US equity indices. By requiring price to remain above its 200-day SMA, the strategy filters out structural downtrends and harvests high-win-rate mean-reversion bounces.",
+    "category": "mean-reversion",
+    "assetClass": "US ETFs",
+    "tickers": [
+      "SPY",
+      "QQQ",
+      "IWM"
+    ],
+    "frequency": "Daily",
+    "difficulty": "Beginner",
+    "featured": true,
+    "upvotes": 389,
+    "authorOrSource": "Larry Connors & Cesar Alvarez — Short Term Trading Strategies That Work (2008)",
+    "metrics": {
+      "cagr": 4.8,
+      "maxDrawdown": -10.7,
+      "sharpe": 0.72,
+      "winRate": 59,
+      "period": "2017–2026 (Yahoo Live)",
+      "benchmarkCagr": 14.5
+    },
+    "equityCurve": [
+      100.0,
+      97.8,
+      95.6,
+      94.0,
+      105.8,
+      116.6,
+      113.2,
+      119.7,
+      121.2,
+      134.1,
+      150.0,
+      153.7
+    ],
+    "entryRules": [
+      "Trend filter: Closing price of SPY (or QQQ) must be above its 200-day Simple Moving Average (SMA).",
+      "Oversold trigger: 2-period Wilder RSI closes below 10 (aggressive) or below 5 (conservative).",
+      "Enter long at the market close (or next day's open)."
+    ],
+    "exitRules": [
+      "Exit 100% of the position when closing price crosses above its 5-day Simple Moving Average (SMA).",
+      "Optional time stop: Exit after 7 trading days if SMA(5) is not reached."
+    ],
+    "positionSizing": "Equal weight or scaled-in (e.g., 25% at RSI(2) < 10, 75% if RSI(2) drops below 5 the next day). Low time-in-market (~20–25%).",
+    "whenItWorks": [
+      "Choppy, upward-sloping bull markets with frequent 2–4% headline-driven pullbacks.",
+      "High-liquidity index ETFs where bankruptcy risk is zero."
+    ],
+    "whenItFails": [
+      "Sudden crash days right before price breaks below the 200-day SMA (e.g., August 2015, March 2020).",
+      "Applying to individual small-cap stocks experiencing fundamental earnings collapses."
+    ],
+    "pythonCode": "import yfinance as yf\nimport pandas as pd\n\ndf = yf.download('SPY', start='2010-01-01', auto_adjust=True)\nclose = df['Close'].squeeze()\ndelta = close.diff()\ngain = delta.clip(lower=0).ewm(alpha=1/2, adjust=False).mean()\nloss = (-delta.clip(upper=0)).ewm(alpha=1/2, adjust=False).mean()\nrsi2 = 100 - (100 / (1 + gain / loss))\n\nsma200 = close.rolling(200).mean()\nsma5 = close.rolling(5).mean()\n\nentry = (close > sma200) & (rsi2 < 10)\nexit_sig = close > sma5\nprint(f'Total Entry Signals: {entry.sum()}')",
+    "pineScript": "//@version=5\nstrategy('Connors RSI(2) Mean Reversion', overlay=true, default_qty_type=strategy.percent_of_equity, default_qty_value=100)\nrsiLen = input.int(2, 'RSI Length')\nrsiThresh = input.float(10.0, 'Entry RSI Threshold')\nsma200 = ta.sma(close, 200)\nsma5 = ta.sma(close, 5)\nrsi2 = ta.rsi(close, rsiLen)\nif close > sma200 and rsi2 < rsiThresh\n    strategy.entry('Long', strategy.long)\nif close > sma5\n    strategy.close('Long')\nplot(sma200, color=color.gray)\nplot(sma5, color=color.teal)",
+    "tags": [
+      "RSI(2)",
+      "Mean Reversion",
+      "High Win Rate",
+      "Swing Trading"
+    ]
+  },
+  {
+    "slug": "meb-faber-gtaa-200sma",
+    "name": "Meb Faber GTAA-5 (200-Day SMA Trend)",
+    "shortName": "GTAA-5 (200-SMA)",
+    "tagline": "Equal-weight 5 global asset classes and move any sleeve below its 10-month SMA into cash/T-bills.",
+    "summary": "Introduced in Meb Faber's landmark 2007 whitepaper 'A Quantitative Approach to Tactical Asset Allocation', GTAA applies a simple 10-month (200-day) moving average filter independently to US stocks, foreign stocks, bonds, REITs, and commodities to slash drawdowns while keeping equity-like returns.",
+    "category": "trend-following",
+    "assetClass": "Multi-Asset",
+    "tickers": [
+      "SPY",
+      "EFA",
+      "IEF",
+      "VNQ",
+      "DBC"
+    ],
+    "frequency": "Monthly",
+    "difficulty": "Beginner",
+    "featured": true,
+    "upvotes": 344,
+    "authorOrSource": "Mebane T. Faber — The Journal of Wealth Management (2007)",
+    "metrics": {
+      "cagr": 5.7,
+      "maxDrawdown": -5.8,
+      "sharpe": 0.97,
+      "winRate": 66,
+      "period": "2012–2026 (Yahoo Live)",
+      "benchmarkCagr": 14.3
+    },
+    "equityCurve": [
+      100.0,
+      110.9,
+      117.4,
+      119.4,
+      129.7,
+      132.3,
+      134.8,
+      168.7,
+      165.4,
+      177.1,
+      198.8,
+      219.3
+    ],
+    "entryRules": [
+      "Divide portfolio into 5 equal 20% sleeves: SPY (US Stocks), EFA (Int'l Stocks), IEF (10Y Bonds), VNQ (REITs), DBC (Commodities).",
+      "On the last trading day of the month, check each ETF against its 10-month Simple Moving Average.",
+      "Hold the ETF in its 20% sleeve if Monthly Close > 10-Month SMA."
+    ],
+    "exitRules": [
+      "If an ETF's Monthly Close <= its 10-Month SMA, sell that sleeve and park the 20% allocation in T-Bills (BIL / SGOV).",
+      "Never re-enter mid-month; only check signals at month-end."
+    ],
+    "positionSizing": "Strict 20% per asset class. Unused sleeves sit in short-term US Treasury bills earning the risk-free rate.",
+    "whenItWorks": [
+      "Deep multi-quarter bear markets and inflationary commodity regimes where diversification shines.",
+      "Investors prioritizing sleep-at-night low volatility and sub-15% drawdowns."
+    ],
+    "whenItFails": [
+      "US mega-cap tech bull runs (e.g., 2013–2021) where SPY alone outperforms diversified global baskets.",
+      "Sideways, choppy markets hovering directly on top of the 10-month SMA."
+    ],
+    "pythonCode": "import yfinance as yf\nimport pandas as pd\n\nassets = ['SPY', 'EFA', 'IEF', 'VNQ', 'DBC']\nprices = yf.download(assets, start='2007-01-01', auto_adjust=True)['Close']\nmonthly = prices.resample('ME').last()\nsma10 = monthly.rolling(10).mean()\nweights = (monthly > sma10).astype(float) * 0.20\nweights['CASH'] = 1.0 - weights.sum(axis=1)\nprint(weights.tail(6))",
+    "pineScript": "//@version=5\nstrategy('10-Month SMA Trend Filter (GTAA Sleeve)', overlay=true, default_qty_type=strategy.percent_of_equity, default_qty_value=100)\nsma200 = ta.sma(close, 200)\nisMonthEnd = month != month[1]\nif isMonthEnd\n    if close > sma200\n        strategy.entry('Trend Long', strategy.long)\n    else\n        strategy.close('Trend Long')\nplot(sma200, color=color.orange, linewidth=2)",
+    "tags": [
+      "Trend Following",
+      "200-SMA",
+      "Multi-Asset",
+      "Low Drawdown"
+    ]
+  },
+  {
+    "slug": "all-weather-portfolio",
+    "name": "Ray Dalio All Weather Portfolio",
+    "shortName": "All Weather",
+    "tagline": "Risk-balanced ETF mix designed to perform across inflation, deflation, growth, and recession surprises.",
+    "summary": "Inspired by Bridgewater Associates' Risk Parity framework, the retail All Weather allocation weights bonds more heavily than equities so that each macroeconomic environment contributes roughly equal risk rather than equal dollar capital.",
+    "category": "asset-allocation",
+    "assetClass": "Multi-Asset",
+    "tickers": [
+      "VTI",
+      "TLT",
+      "IEF",
+      "GLD",
+      "DBC"
+    ],
+    "frequency": "Annual",
+    "difficulty": "Beginner",
+    "featured": false,
+    "upvotes": 318,
+    "authorOrSource": "Ray Dalio / Tony Robbins — Money: Master the Game (2014)",
+    "metrics": {
+      "cagr": 5.2,
+      "maxDrawdown": -22.2,
+      "sharpe": 0.66,
+      "winRate": 64,
+      "period": "2012–2026 (Yahoo Live)",
+      "benchmarkCagr": 14.2
+    },
+    "equityCurve": [
+      100.0,
+      105.4,
+      115.3,
+      118.2,
+      128.7,
+      131.6,
+      159.2,
+      194.7,
+      165.1,
+      179.6,
+      199.2,
+      212.5
+    ],
+    "entryRules": [
+      "Allocate 30% to VTI (US Total Stock Market).",
+      "Allocate 40% to TLT (Long-Term US Treasuries) and 15% to IEF (Intermediate US Treasuries).",
+      "Allocate 7.5% to GLD (Gold) and 7.5% to DBC (Broad Commodities)."
+    ],
+    "exitRules": [
+      "Hold continuously; rebalance back to target weights annually or whenever any sleeve drifts by more than ±5%."
+    ],
+    "positionSizing": "Fixed static weights: 30% VTI / 40% TLT / 15% IEF / 7.5% GLD / 7.5% DBC.",
+    "whenItWorks": [
+      "Disinflationary recessions (2008, 2020) when long Treasuries surge as equities fall.",
+      "Long-term wealth preservation with minimal maintenance (10 minutes per year)."
+    ],
+    "whenItFails": [
+      "Rapid central bank rate-hiking cycles (like 2022) when both 40% TLT and 30% VTI drop simultaneously."
+    ],
+    "pythonCode": "import yfinance as yf\nimport pandas as pd\n\nweights = {'VTI': 0.30, 'TLT': 0.40, 'IEF': 0.15, 'GLD': 0.075, 'DBC': 0.075}\nprices = yf.download(list(weights.keys()), start='2007-01-01', auto_adjust=True)['Close']\nrets = prices.pct_change().dropna()\nport_ret = sum(rets[t] * w for t, w in weights.items())\nequity = (1 + port_ret).cumprod()\nprint(f'Cumulative Multiple: {equity.iloc[-1]:.2f}x')",
+    "pineScript": "//@version=5\nindicator('All Weather Benchmark Tracker', overlay=false)\nvti = request.security('VTI', 'D', close / close[1] - 1)\ntlt = request.security('TLT', 'D', close / close[1] - 1)\nief = request.security('IEF', 'D', close / close[1] - 1)\ngld = request.security('GLD', 'D', close / close[1] - 1)\ndbc = request.security('DBC', 'D', close / close[1] - 1)\nvar float eq = 100.0\neq := eq * (1 + 0.30*vti + 0.40*tlt + 0.15*ief + 0.075*gld + 0.075*dbc)\nplot(eq, color=color.emerald, title='All Weather Equity')",
+    "tags": [
+      "Risk Parity",
+      "Passive ETF",
+      "Ray Dalio",
+      "Low Maintenance"
+    ]
+  },
+  {
+    "slug": "leveraged-etf-200sma-rotation",
+    "name": "200-SMA Leveraged ETF Rotation (TQQQ / SPY)",
+    "shortName": "200-SMA TQQQ Rotation",
+    "tagline": "Holds 3x Nasdaq-100 (TQQQ) only when QQQ is above its 200-day SMA, avoiding catastrophic volatility decay.",
+    "summary": "Inspired by Michael Gayed's 'Leverage for the Long Run' paper, this rule-based strategy seeks to capture the asymmetric upside of 2x–3x leveraged index ETFs during calm uptrends while stepping into Treasury bills before high-volatility bear regimes destroy leveraged compounding.",
+    "category": "trend-following",
+    "assetClass": "US ETFs",
+    "tickers": [
+      "TQQQ",
+      "QQQ",
+      "SGOV"
+    ],
+    "frequency": "Daily",
+    "difficulty": "Intermediate",
+    "featured": true,
+    "upvotes": 476,
+    "authorOrSource": "Michael A. Gayed — Leverage for the Long Run (2016)",
+    "metrics": {
+      "cagr": 31.5,
+      "maxDrawdown": -50.6,
+      "sharpe": 0.85,
+      "winRate": 64,
+      "period": "2012–2026 (Yahoo Live)",
+      "benchmarkCagr": 14.3
+    },
+    "equityCurve": [
+      100.0,
+      236.0,
+      374.5,
+      279.8,
+      603.8,
+      889.5,
+      893.7,
+      2447.8,
+      1818.7,
+      5245.2,
+      7272.8,
+      4711.5
+    ],
+    "entryRules": [
+      "Compute the 200-day Simple Moving Average on the unleveraged underlying ETF (QQQ or SPY).",
+      "Buy TQQQ (or UPRO) when QQQ closes at least 1% above its 200-day SMA (buffer reduces whipsaw)."
+    ],
+    "exitRules": [
+      "Sell 100% of TQQQ and rotate to SGOV/BIL when QQQ closes at least 1% below its 200-day SMA.",
+      "Evaluate daily at market close."
+    ],
+    "positionSizing": "Commonly sized at 10–30% of total net worth as a satellite growth sleeve rather than 100% of portfolio.",
+    "whenItWorks": [
+      "Low-volatility, persistent tech bull trends (2012–2019, 2023–2025) where daily leverage compounds positively.",
+      "Multi-quarter bear markets (2022) where exiting below the 200-SMA prevents -80% leveraged wipeouts."
+    ],
+    "whenItFails": [
+      "Violent choppy markets crossing the 200-SMA repeatedly (high whipsaw & tax drag in taxable accounts).",
+      "Sudden gap-down crashes where a 10% QQQ drop equals a 30% TQQQ hit before exit."
+    ],
+    "pythonCode": "import yfinance as yf\nimport pandas as pd\n\nqqq = yf.download('QQQ', start='2011-01-01', auto_adjust=True)['Close'].squeeze()\ntqqq = yf.download('TQQQ', start='2011-01-01', auto_adjust=True)['Close'].squeeze()\nsma200 = qqq.rolling(200).mean()\n\n# 1% hysteresis buffer\npos = pd.Series(0, index=qqq.index)\nstate = 0\nfor i in range(len(qqq)):\n    if pd.isna(sma200.iloc[i]): continue\n    if qqq.iloc[i] > sma200.iloc[i] * 1.01: state = 1\n    elif qqq.iloc[i] < sma200.iloc[i] * 0.99: state = 0\n    pos.iloc[i] = state\n\nstrat_ret = pos.shift(1) * tqqq.pct_change()\nprint(f'Cumulative Return: {(1 + strat_ret.dropna()).prod():.2f}x')",
+    "pineScript": "//@version=5\nstrategy('200-SMA Buffer Leveraged Rotation', overlay=true, default_qty_type=strategy.percent_of_equity, default_qty_value=100)\nqqqClose = request.security('QQQ', 'D', close)\nqqqSma = request.security('QQQ', 'D', ta.sma(close, 200))\nif qqqClose > qqqSma * 1.01\n    strategy.entry('Long TQQQ', strategy.long)\nif qqqClose < qqqSma * 0.99\n    strategy.close('Long TQQQ')",
+    "tags": [
+      "Leveraged ETF",
+      "TQQQ",
+      "200-SMA",
+      "High Growth"
+    ]
+  },
+  {
+    "slug": "protective-asset-allocation-paa",
+    "name": "Protective Asset Allocation (PAA)",
+    "shortName": "Protective Asset Allocation",
+    "tagline": "Uses market breadth across 12 global ETFs to dynamically scale defensive bond exposure before crashes.",
+    "summary": "Created by Wouter Keller and Jan Willem Keuning, PAA is a crash-protection momentum model that monitors how many of 12 risky global ETFs are above their 12-month moving average. As breadth deteriorates, PAA scales progressively into safe-haven Treasuries (IEF/SHY).",
+    "category": "momentum",
+    "assetClass": "Multi-Asset",
+    "tickers": [
+      "SPY",
+      "QQQ",
+      "IWM",
+      "VGK",
+      "EWJ",
+      "EEM",
+      "VNQ",
+      "DBC",
+      "GLD",
+      "HYG",
+      "LQD",
+      "TLT",
+      "IEF"
+    ],
+    "frequency": "Monthly",
+    "difficulty": "Intermediate",
+    "featured": false,
+    "upvotes": 265,
+    "authorOrSource": "Wouter J. Keller & Jan Willem Keuning (2016)",
+    "metrics": {
+      "cagr": 11.2,
+      "maxDrawdown": -10.8,
+      "sharpe": 1.18,
+      "winRate": 66,
+      "period": "2007–2025 (Ref)",
+      "benchmarkCagr": 10.1
+    },
+    "equityCurve": [
+      100,
+      107,
+      114,
+      120,
+      127,
+      134,
+      141,
+      149,
+      158,
+      166,
+      177,
+      191
+    ],
+    "entryRules": [
+      "Evaluate 12 global risky ETFs at month-end using momentum score: (Price / 13-month SMA) - 1.",
+      "Count how many of the 12 ETFs have a positive momentum score ('good' assets).",
+      "Allocate the risky fraction equally among the Top 6 highest-momentum ETFs."
+    ],
+    "exitRules": [
+      "Compute crash protection fraction: BF = (12 - n_good) / 6, capped at 100%.",
+      "If 6 or fewer ETFs have positive momentum, allocate 100% to the defensive asset (IEF or SHY)."
+    ],
+    "positionSizing": "Dynamic risk-on/risk-off blend determined monthly by global breadth; remaining risky weight split equally across top 6 ETFs.",
+    "whenItWorks": [
+      "Systemic bear markets where international stocks, credit, and commodities weaken ahead of SPY.",
+      "Investors seeking ultra-smooth equity curves with Sharpe > 1.0."
+    ],
+    "whenItFails": [
+      "Narrow US mega-cap rallies where international ETFs lag, triggering premature defensive allocation."
+    ],
+    "pythonCode": "import yfinance as yf\nimport pandas as pd\n\nrisky = ['SPY','QQQ','IWM','VGK','EWJ','EEM','VNQ','DBC','GLD','HYG','LQD','TLT']\nprices = yf.download(risky, start='2010-01-01', auto_adjust=True)['Close']\nmonthly = prices.resample('ME').last()\nmom = monthly / monthly.rolling(13).mean() - 1\nlast = mom.iloc[-1].dropna()\nn_good = (last > 0).sum()\nbf = min(1.0, (12 - n_good) / 6.0)\ntop6 = last.nlargest(6).index.tolist()\nprint(f'Safe Bond Weight: {bf:.0%}, Risky Top 6: {top6}')",
+    "pineScript": "//@version=5\nindicator('PAA Single-Asset Momentum Score', overlay=false)\nscore = close / ta.sma(close, 252) - 1\nplot(score * 100, color=score > 0 ? color.green : color.red, style=plot.style_histogram)\nhline(0, color=color.gray)",
+    "tags": [
+      "Breadth Momentum",
+      "Crash Protection",
+      "Tactical ETF",
+      "Wouter Keller"
+    ]
+  },
+  {
+    "slug": "magic-formula-greenblatt",
+    "name": "Joel Greenblatt's Magic Formula",
+    "shortName": "Magic Formula",
+    "tagline": "Ranks US equities by combined Earnings Yield (cheapness) and Return on Capital (business quality).",
+    "summary": "Presented in 'The Little Book That Beats the Market', the Magic Formula systematically buys a basket of 20–30 profitable, undervalued US companies and holds each for one year to harvest both value and quality risk premia.",
+    "category": "factor-investing",
+    "assetClass": "US Equities",
+    "tickers": [
+      "US Large/Mid Caps (> $500M)"
+    ],
+    "frequency": "Annual",
+    "difficulty": "Intermediate",
+    "featured": false,
+    "upvotes": 294,
+    "authorOrSource": "Joel Greenblatt — The Little Book That Beats the Market (2005)",
+    "metrics": {
+      "cagr": 14.5,
+      "maxDrawdown": -34.2,
+      "sharpe": 0.79,
+      "winRate": 59,
+      "period": "1988–2024 (Ref)",
+      "benchmarkCagr": 10.6
+    },
+    "equityCurve": [
+      100,
+      112,
+      128,
+      119,
+      139,
+      155,
+      171,
+      164,
+      188,
+      212,
+      236,
+      265
+    ],
+    "entryRules": [
+      "Filter US-listed stocks with Market Cap > $500M; exclude utilities, financials, and ADRs.",
+      "Rank universe by Return on Capital = EBIT / (Net Working Capital + Net Fixed Assets).",
+      "Rank universe by Earnings Yield = EBIT / Enterprise Value.",
+      "Sum both ranks and buy the top 20–30 lowest-combined-rank stocks equally."
+    ],
+    "exitRules": [
+      "Hold each stock for 1 year (sell losers a few days before 1 year for tax-loss harvesting; winners a few days after for long-term capital gains).",
+      "Re-screen and replace exited slots with fresh top-ranked names."
+    ],
+    "positionSizing": "Equal-weighted 20–30 stock basket (3.3%–5% per name), staggered across 4 quarters if desired.",
+    "whenItWorks": [
+      "Value-recovery cycles and periods when market multiples normalize after speculative bubbles.",
+      "Multi-year horizons (5+ years) where patient investors outlast temporary underperformance."
+    ],
+    "whenItFails": [
+      "Multi-year growth/mega-cap momentum regimes where cheap high-ROIC stocks can lag the S&P 500 for 2–3 years straight.",
+      "Value traps with deteriorating secular moats (can be filtered with a 6-month momentum screen)."
+    ],
+    "pythonCode": "import pandas as pd\n\n# Example ranking logic on fundamental dataset (from FMP / Polygon / SEC EDGAR)\ndef rank_magic_formula(df: pd.DataFrame, top_n: int = 25):\n    df = df[(df['market_cap'] > 5e8) & (~df['sector'].isin(['Financials', 'Utilities']))].copy()\n    df['roc_rank'] = df['roc'].rank(ascending=False)\n    df['ey_rank'] = df['earnings_yield'].rank(ascending=False)\n    df['magic_rank'] = df['roc_rank'] + df['ey_rank']\n    return df.sort_values('magic_rank').head(top_n)",
+    "pineScript": "//@version=5\nindicator('Magic Formula Fundamental Overlay (Quarterly)', overlay=false)\nebit = request.financial(syminfo.tickerid, 'EBIT', 'TTM')\nev = request.financial(syminfo.tickerid, 'ENTERPRISE_VALUE', 'FQ')\ney = (ebit / ev) * 100\nplot(ey, color=color.blue, title='Earnings Yield %')",
+    "tags": [
+      "Value",
+      "Quality",
+      "ROIC",
+      "Joel Greenblatt"
+    ]
+  },
+  {
+    "slug": "cross-sectional-momentum-12-1",
+    "name": "12-1 Cross-Sectional Equity Momentum",
+    "shortName": "12-1 Equity Momentum",
+    "tagline": "Buys the top decile of S&P 500 stocks by prior 12-month return, skipping the most recent month.",
+    "summary": "Based on Jegadeesh & Titman (1993), the 12-1 momentum factor is one of the strongest documented anomalies in US equities. Skipping the most recent month avoids short-term mean-reversion noise while capturing intermediate-term institutional trend persistence.",
+    "category": "momentum",
+    "assetClass": "US Equities",
+    "tickers": [
+      "S&P 500 Constituents",
+      "MTUM"
+    ],
+    "frequency": "Monthly",
+    "difficulty": "Intermediate",
+    "featured": false,
+    "upvotes": 251,
+    "authorOrSource": "Jegadeesh & Titman — Journal of Finance (1993)",
+    "metrics": {
+      "cagr": 15.1,
+      "maxDrawdown": -31.5,
+      "sharpe": 0.85,
+      "winRate": 61,
+      "period": "1995–2025 (Ref)",
+      "benchmarkCagr": 10.2
+    },
+    "equityCurve": [
+      100,
+      114,
+      129,
+      122,
+      145,
+      168,
+      179,
+      205,
+      198,
+      229,
+      258,
+      294
+    ],
+    "entryRules": [
+      "At month-end, calculate each S&P 500 stock's return from t-12 months to t-1 month (skipping the last 21 trading days).",
+      "Optional quality filter: Require stock price > 200-day SMA and no single-day gap > 15% in the past month.",
+      "Select the top 20–30 ranked stocks."
+    ],
+    "exitRules": [
+      "Rebalance monthly; sell any stock that drops outside the top 50 momentum rank (buffer reduces turnover)."
+    ],
+    "positionSizing": "Inverse-volatility weighted (ATR or 60-day realized vol) across 20–30 names to prevent a single high-beta stock from dominating risk.",
+    "whenItWorks": [
+      "Trending bull markets with clear sector leadership (AI, Cloud, Energy supercycles)."
+    ],
+    "whenItFails": [
+      "Sharp 'momentum crashes' at major market bottoms (e.g., April 2009, Nov 2020 vaccine rotation) when beaten-down laggards snap back violently."
+    ],
+    "pythonCode": "import yfinance as yf\nimport pandas as pd\n\n# Demo on a subset of liquid US stocks\nuniverse = ['AAPL','MSFT','NVDA','AMZN','META','GOOGL','LLY','AVGO','JPM','UNH','XOM','COST']\nprices = yf.download(universe, start='2020-01-01', auto_adjust=True)['Close']\nmonthly = prices.resample('ME').last()\nmom_12_1 = monthly.shift(1) / monthly.shift(12) - 1\nprint('Top 5 Momentum Stocks (Latest):')\nprint(mom_12_1.iloc[-1].nlargest(5))",
+    "pineScript": "//@version=5\nindicator('12-1 Momentum Return %', overlay=false)\nmom12_1 = (close[21] / close[252] - 1) * 100\nplot(mom12_1, color=mom12_1 > 0 ? color.teal : color.red, linewidth=2)\nhline(0, color=color.gray)",
+    "tags": [
+      "Academic Factor",
+      "S&P 500",
+      "Jegadeesh-Titman",
+      "Cross-Sectional"
+    ]
+  },
+  {
+    "slug": "golden-butterfly-portfolio",
+    "name": "Golden Butterfly Portfolio",
+    "shortName": "Golden Butterfly",
+    "tagline": "Five equal 20% ETF sleeves blending small-cap value, total market, Treasuries, and gold for ultra-short drawdowns.",
+    "summary": "Created by Tyler at Portfolio Charts, the Golden Butterfly modifies Harry Browne's Permanent Portfolio by adding a 20% Small-Cap Value tilt. It historically delivers higher growth than a 60/40 portfolio with dramatically shallower drawdowns and faster recoveries.",
+    "category": "asset-allocation",
+    "assetClass": "US ETFs",
+    "tickers": [
+      "VTI",
+      "VBR",
+      "TLT",
+      "SHY",
+      "GLD"
+    ],
+    "frequency": "Annual",
+    "difficulty": "Beginner",
+    "featured": false,
+    "upvotes": 278,
+    "authorOrSource": "Tyler — PortfolioCharts.com (2015)",
+    "metrics": {
+      "cagr": 6.7,
+      "maxDrawdown": -17.6,
+      "sharpe": 0.84,
+      "winRate": 60,
+      "period": "2012–2026 (Yahoo Live)",
+      "benchmarkCagr": 14.2
+    },
+    "equityCurve": [
+      100.0,
+      106.0,
+      115.2,
+      118.2,
+      132.6,
+      135.8,
+      149.0,
+      196.4,
+      179.2,
+      205.8,
+      243.5,
+      262.3
+    ],
+    "entryRules": [
+      "20% VTI (US Total Stock Market).",
+      "20% VBR or AVUV (US Small-Cap Value).",
+      "20% TLT (Long-Term Treasuries), 20% SHY (Short-Term Treasuries), 20% GLD (Gold)."
+    ],
+    "exitRules": [
+      "Rebalance annually or whenever any sleeve moves outside the 15%–25% band."
+    ],
+    "positionSizing": "Equal 20% across 5 uncorrelated assets.",
+    "whenItWorks": [
+      "Retirement drawdown phases (high Safe Withdrawal Rate) and uncertain inflation environments."
+    ],
+    "whenItFails": [
+      "Periods where US mega-cap growth dramatically outperforms both small-cap value and bonds."
+    ],
+    "pythonCode": "import yfinance as yf\n\nweights = {'VTI': 0.2, 'VBR': 0.2, 'TLT': 0.2, 'SHY': 0.2, 'GLD': 0.2}\nprices = yf.download(list(weights.keys()), start='2008-01-01', auto_adjust=True)['Close']\nrets = prices.pct_change().dropna()\ngb = (1 + sum(rets[k] * v for k, v in weights.items())).cumprod()\nprint(f'Total Growth: {gb.iloc[-1]:.2f}x')",
+    "pineScript": "//@version=5\nindicator('Golden Butterfly Equal-Weight Index', overlay=false)\nr1 = request.security('VTI', 'D', close/close[1]-1)\nr2 = request.security('VBR', 'D', close/close[1]-1)\nr3 = request.security('TLT', 'D', close/close[1]-1)\nr4 = request.security('SHY', 'D', close/close[1]-1)\nr5 = request.security('GLD', 'D', close/close[1]-1)\nvar float idx = 100.0\nidx := idx * (1 + 0.2*(r1+r2+r3+r4+r5))\nplot(idx, color=color.amber)",
+    "tags": [
+      "Portfolio",
+      "Small Cap Value",
+      "Gold",
+      "Low Volatility"
+    ]
+  },
+  {
+    "slug": "sector-rotation-top3-momentum",
+    "name": "US Sector ETF Top-3 Momentum Rotation",
+    "shortName": "Sector Rotation Top-3",
+    "tagline": "Rotates monthly into the 3 strongest S&P 500 SPDR sectors while filtering out market-wide downtrends.",
+    "summary": "Tracks the 11 US S&P 500 sector ETFs (XLK, XLF, XLV, XLE, etc.) and holds the top 3 performers over a blended 3-month / 6-month lookback. A simple SPY 200-day SMA regime filter shifts the portfolio to T-bills during broad bear markets.",
+    "category": "momentum",
+    "assetClass": "US ETFs",
+    "tickers": [
+      "XLK",
+      "XLF",
+      "XLV",
+      "XLE",
+      "XLI",
+      "XLY",
+      "XLP",
+      "XLU",
+      "XLB",
+      "XLRE",
+      "XLC"
+    ],
+    "frequency": "Monthly",
+    "difficulty": "Beginner",
+    "featured": false,
+    "upvotes": 233,
+    "authorOrSource": "Classic Institutional Sector Rotation (SPDR Select Sectors)",
+    "metrics": {
+      "cagr": 12.6,
+      "maxDrawdown": -19.2,
+      "sharpe": 0.89,
+      "winRate": 63,
+      "period": "2000–2025 (Ref)",
+      "benchmarkCagr": 8.6
+    },
+    "equityCurve": [
+      100,
+      108,
+      115,
+      122,
+      133,
+      145,
+      154,
+      169,
+      178,
+      194,
+      211,
+      232
+    ],
+    "entryRules": [
+      "At month-end, check if SPY > 200-day SMA.",
+      "Compute blended momentum score for all 11 Select Sector SPDR ETFs: 50% × 3M return + 50% × 6M return.",
+      "Buy the top 3 sectors equally (33.3% each)."
+    ],
+    "exitRules": [
+      "If SPY <= 200-day SMA, move 100% into SHY or SGOV.",
+      "Rebalance holdings at the end of every calendar month."
+    ],
+    "positionSizing": "Equal-weight 33.3% in each of the top 3 sectors.",
+    "whenItWorks": [
+      "Economic cycles with distinct sector leadership (e.g., Energy in 2022, Tech/Comms in 2023–2024)."
+    ],
+    "whenItFails": [
+      "Rapid month-to-month sector mean reversion when leadership flips every few weeks."
+    ],
+    "pythonCode": "import yfinance as yf\n\nsectors = ['XLK','XLF','XLV','XLE','XLI','XLY','XLP','XLU','XLB','XLRE','XLC']\nprices = yf.download(sectors, start='2019-01-01', auto_adjust=True)['Close']\nmonthly = prices.resample('ME').last()\nscore = 0.5 * monthly.pct_change(3) + 0.5 * monthly.pct_change(6)\nprint('Top 3 Sectors:', score.iloc[-1].nlargest(3).to_dict())",
+    "pineScript": "//@version=5\nindicator('Sector Blended Momentum Score', overlay=false)\nscore = 0.5 * (close / close[63] - 1) + 0.5 * (close / close[126] - 1)\nplot(score * 100, color=color.blue, title='3M/6M Blended Score %')",
+    "tags": [
+      "Sector Rotation",
+      "SPDR ETFs",
+      "Monthly",
+      "Trend Filter"
+    ]
+  },
+  {
+    "slug": "turn-of-the-month-effect",
+    "name": "Turn of the Month (TOM) Calendar Strategy",
+    "shortName": "Turn of the Month",
+    "tagline": "Captures institutional 401(k) and payroll inflows by holding SPY only during the 5 trading days around month-end.",
+    "summary": "Documented by Lakonishok & Smidt (1988), a disproportionate share of historical US equity gains occurs during the final trading day of the month through the first 3–4 trading days of the new month, driven by automatic pension, payroll, and fund-flow liquidity.",
+    "category": "volatility-event",
+    "assetClass": "US ETFs",
+    "tickers": [
+      "SPY",
+      "IWM",
+      "SGOV"
+    ],
+    "frequency": "Monthly",
+    "difficulty": "Beginner",
+    "featured": false,
+    "upvotes": 219,
+    "authorOrSource": "Lakonishok & Smidt — Review of Financial Studies (1988)",
+    "metrics": {
+      "cagr": 4.1,
+      "maxDrawdown": -16.6,
+      "sharpe": 0.53,
+      "winRate": 58,
+      "period": "2016–2026 (Yahoo Live)",
+      "benchmarkCagr": 14.5
+    },
+    "equityCurve": [
+      100.0,
+      104.6,
+      107.6,
+      112.6,
+      127.9,
+      151.5,
+      152.5,
+      159.1,
+      158.8,
+      156.4,
+      145.7,
+      148.7
+    ],
+    "entryRules": [
+      "Buy SPY at the market close on the 2nd-to-last trading day of the calendar month (or T-1).",
+      "Keep capital in SGOV/T-bills during the rest of the month (~75% of days in cash)."
+    ],
+    "exitRules": [
+      "Sell SPY at the market close on the 3rd trading day of the new month."
+    ],
+    "positionSizing": "100% of allocated sleeve during the 4–5 day window; earns risk-free T-bill yield the remaining ~16 trading days.",
+    "whenItWorks": [
+      "High-rate environments where earning 4–5% on T-bills during the 75% idle days boosts total CAGR and Sharpe.",
+      "Combining with another non-overlapping swing strategy."
+    ],
+    "whenItFails": [
+      "FOMC or CPI shockweeks that happen to fall on the first 3 trading days of a month."
+    ],
+    "pythonCode": "import yfinance as yf\nimport pandas as pd\n\nspy = yf.download('SPY', start='2005-01-01', auto_adjust=True)['Close'].squeeze()\ndf = pd.DataFrame({'close': spy, 'ret': spy.pct_change()})\ndf['ym'] = df.index.to_period('M')\ndf['day_num'] = df.groupby('ym').cumcount() + 1\ndf['days_left'] = df.groupby('ym').cumcount(ascending=False)\ndf['in_tom'] = (df['days_left'] <= 1) | (df['day_num'] <= 3)\ntom_ret = df['in_tom'].shift(1).fillna(False) * df['ret']\nprint(f'TOM Cumulative Multiple: {(1 + tom_ret).prod():.2f}x')",
+    "pineScript": "//@version=5\nstrategy('Turn of the Month (SPY)', overlay=true, default_qty_type=strategy.percent_of_equity, default_qty_value=100)\nvar int tdInMonth = 0\nif month != month[1]\n    tdInMonth := 1\nelse\n    tdInMonth += 1\n// Approximate month-end window\nisMonthEndEntry = dayofmonth >= 28\nif isMonthEndEntry and strategy.position_size == 0\n    strategy.entry('TOM Long', strategy.long)\nif tdInMonth == 3 and strategy.position_size > 0\n    strategy.close('TOM Long')",
+    "tags": [
+      "Calendar Anomaly",
+      "Low Exposure",
+      "Cash Flow",
+      "SPY"
+    ]
+  },
+  {
+    "slug": "turtle-donchian-breakout",
+    "name": "Turtle Trading 20/10 Donchian Breakout",
+    "shortName": "Turtle Donchian Breakout",
+    "tagline": "Classic trend-following breakout system entering on 20-day highs with ATR-based volatility sizing and 10-day exits.",
+    "summary": "Taught by Richard Dennis and William Eckhardt in the famous 1983 Turtle Trader experiment, Donchian channel breakouts systematically capture fat-tailed trends across liquid US ETFs and stocks while cutting losing trades strictly via 2×ATR stops.",
+    "category": "trend-following",
+    "assetClass": "Multi-Asset",
+    "tickers": [
+      "SPY",
+      "QQQ",
+      "GLD",
+      "USO",
+      "TLT",
+      "UUP"
+    ],
+    "frequency": "Daily",
+    "difficulty": "Intermediate",
+    "featured": false,
+    "upvotes": 208,
+    "authorOrSource": "Richard Dennis & William Eckhardt — Original Turtle Trading Rules (1983)",
+    "metrics": {
+      "cagr": 10.6,
+      "maxDrawdown": -18.9,
+      "sharpe": 0.82,
+      "winRate": 41,
+      "period": "2006–2025 (Ref)",
+      "benchmarkCagr": 10.2
+    },
+    "equityCurve": [
+      100,
+      104,
+      101,
+      114,
+      121,
+      118,
+      134,
+      146,
+      141,
+      158,
+      169,
+      184
+    ],
+    "entryRules": [
+      "Long entry: Price breaks above the highest high of the prior 20 trading days (Donchian Upper Channel).",
+      "Compute N = 20-day ATR to normalize volatility across different assets."
+    ],
+    "exitRules": [
+      "Trailing exit: Close long when price breaks below the lowest low of the prior 10 trading days.",
+      "Hard stop-loss: Exit immediately if price drops 2 × N (2 ATR) below entry price."
+    ],
+    "positionSizing": "Risk 1% of account equity per 1×N unit: Shares = (0.01 × Account Equity) / N.",
+    "whenItWorks": [
+      "Macro regime shifts (commodity surges, currency trends, strong equity breakouts) with wide directional tails."
+    ],
+    "whenItFails": [
+      "Range-bound, mean-reverting US index periods where false breakouts produce strings of small 1–2% losses (low ~40% win rate requires discipline)."
+    ],
+    "pythonCode": "import yfinance as yf\nimport pandas as pd\n\ndf = yf.download('GLD', start='2015-01-01', auto_adjust=True)\nhigh = df['High'].squeeze()\nlow = df['Low'].squeeze()\nclose = df['Close'].squeeze()\n\nentry_ch = high.rolling(20).max().shift(1)\nexit_ch = low.rolling(10).min().shift(1)\nlong_signal = close > entry_ch\nexit_signal = close < exit_ch\nprint(f'Breakout Days: {long_signal.sum()}, Exit Triggers: {exit_signal.sum()}')",
+    "pineScript": "//@version=5\nstrategy('Turtle 20/10 Donchian Breakout', overlay=true, default_qty_type=strategy.percent_of_equity, default_qty_value=100)\nupper = ta.highest(high, 20)[1]\nlower = ta.lowest(low, 10)[1]\natr = ta.atr(20)\nif close > upper\n    strategy.entry('Turtle Long', strategy.long)\n    strategy.exit('Stop', 'Turtle Long', stop=close - 2 * atr)\nif close < lower\n    strategy.close('Turtle Long')\nplot(upper, color=color.green)\nplot(lower, color=color.red)",
+    "tags": [
+      "Breakout",
+      "Donchian",
+      "ATR Sizing",
+      "Classic Quant"
+    ]
+  },
+  {
+    "slug": "statistical-pairs-trading",
+    "name": "Cointegrated Equity Pairs Trading (Z-Score)",
+    "shortName": "Pairs Trading (Z-Score)",
+    "tagline": "Market-neutral long/short spread strategy trading mean reversion between two economically linked US stocks or ETFs.",
+    "summary": "Pioneered by Nunzio Tartaglia's quant group at Morgan Stanley in the 1980s, pairs trading identifies two cointegrated securities (e.g., KO/PEP, XOM/CVX, GLD/GDX), computes their hedge-ratio spread Z-score, and shorts the outperformer while buying the laggard when the spread diverges beyond ±2 standard deviations.",
+    "category": "mean-reversion",
+    "assetClass": "US Equities",
+    "tickers": [
+      "KO",
+      "PEP",
+      "XOM",
+      "CVX",
+      "V",
+      "MA"
+    ],
+    "frequency": "Daily",
+    "difficulty": "Advanced",
+    "featured": false,
+    "upvotes": 241,
+    "authorOrSource": "Gatev, Goetzmann & Rouwenhorst — Review of Financial Studies (2006)",
+    "metrics": {
+      "cagr": 9.4,
+      "maxDrawdown": -11.3,
+      "sharpe": 1.15,
+      "winRate": 68,
+      "period": "2010–2025 (Ref)",
+      "benchmarkCagr": 12.1
+    },
+    "equityCurve": [
+      100,
+      104,
+      108,
+      113,
+      117,
+      122,
+      128,
+      133,
+      139,
+      145,
+      152,
+      160
+    ],
+    "entryRules": [
+      "Verify cointegration (Engle-Granger p-value < 0.05) over a 252-day formation window and compute OLS hedge ratio β.",
+      "Compute rolling 60-day spread = Log(Price A) - β × Log(Price B) and its Z-score.",
+      "If Z-score < -2.0: Long Stock A, Short β × Stock B. If Z-score > +2.0: Short Stock A, Long β × Stock B."
+    ],
+    "exitRules": [
+      "Close both legs when Z-score reverts back to 0.0 (or crosses ±0.5).",
+      "Structural break stop-loss: Exit if |Z-score| exceeds 4.0 or after 30 trading days."
+    ],
+    "positionSizing": "Dollar-neutral or beta-neutral legs across 5–10 diversified pairs to smooth idiosyncratic earnings risk.",
+    "whenItWorks": [
+      "Sideways or volatile bear markets where beta-neutral exposure isolates pure relative-value alpha."
+    ],
+    "whenItFails": [
+      "Fundamental regime divergence (M&A, FDA ruling, accounting scandal) where cointegration permanently breaks."
+    ],
+    "pythonCode": "import yfinance as yf\nimport numpy as np\n\ndata = yf.download(['KO', 'PEP'], start='2022-01-01', auto_adjust=True)['Close']\nspread = np.log(data['KO']) - np.log(data['PEP'])\nzscore = (spread - spread.rolling(60).mean()) / spread.rolling(60).std()\nprint('Latest KO/PEP Z-Score:', round(zscore.iloc[-1], 2))",
+    "pineScript": "//@version=5\nindicator('Pairs Spread Z-Score (KO vs PEP)', overlay=false)\na = math.log(request.security('KO', 'D', close))\nb = math.log(request.security('PEP', 'D', close))\nspread = a - b\nz = (spread - ta.sma(spread, 60)) / ta.stdev(spread, 60)\nplot(z, color=color.purple, linewidth=2)\nhline(2, color=color.red, linestyle=hline.style_dashed)\nhline(-2, color=color.green, linestyle=hline.style_dashed)\nhline(0, color=color.gray)",
+    "tags": [
+      "Market Neutral",
+      "Stat Arb",
+      "Cointegration",
+      "Long/Short"
+    ]
+  },
+  {
+    "slug": "overnight-drift-effect",
+    "name": "Overnight Drift Effect (Close-to-Open SPY)",
+    "shortName": "Overnight Drift",
+    "tagline": "Buys SPY/QQQ at the closing bell and sells at the next morning's open to isolate after-hours earnings & macro drift.",
+    "summary": "A well-documented empirical anomaly in US equities: over the past three decades, nearly 100% of SPY's net cumulative return has occurred overnight (Close-to-Open), while intraday returns (Open-to-Close) have been roughly flat with significantly higher volatility.",
+    "category": "volatility-event",
+    "assetClass": "US ETFs",
+    "tickers": [
+      "SPY",
+      "QQQ"
+    ],
+    "frequency": "Daily",
+    "difficulty": "Beginner",
+    "featured": false,
+    "upvotes": 287,
+    "authorOrSource": "Cooper, Cliff & Gulen — Return Differences Between Trading and Non-Trading Hours (2008)",
+    "metrics": {
+      "cagr": 11.2,
+      "maxDrawdown": -29.4,
+      "sharpe": 0.96,
+      "winRate": 57,
+      "period": "2016–2026 (Yahoo Live)",
+      "benchmarkCagr": 14.5
+    },
+    "equityCurve": [
+      100.0,
+      109.8,
+      128.3,
+      141.6,
+      147.3,
+      190.8,
+      187.0,
+      171.4,
+      195.3,
+      236.1,
+      252.9,
+      288.2
+    ],
+    "entryRules": [
+      "Submit a Market-on-Close (MOC) buy order for SPY or QQQ each trading day.",
+      "Optional filter: Only hold overnight when VIX < 25 to avoid crisis gap-down clusters."
+    ],
+    "exitRules": [
+      "Submit a Market-on-Open (MOO) sell order at the next trading session's 9:30 AM ET open."
+    ],
+    "positionSizing": "Requires zero-commission broker and tight MOC/MOO execution; slippage of even 1–2 bps per day materially erodes edge.",
+    "whenItWorks": [
+      "Normal liquidity regimes where overnight institutional inventory hedging and after-hours earnings drift upward."
+    ],
+    "whenItFails": [
+      "High-slippage retail accounts or crisis periods with overnight geopolitical gap-downs."
+    ],
+    "pythonCode": "import yfinance as yf\n\ndf = yf.download('SPY', start='2010-01-01', auto_adjust=True)\non_ret = df['Open'].squeeze() / df['Close'].squeeze().shift(1) - 1\nintra_ret = df['Close'].squeeze() / df['Open'].squeeze() - 1\nprint(f'Overnight Cumul: {(1 + on_ret.dropna()).prod():.2f}x')\nprint(f'Intraday Cumul:  {(1 + intra_ret.dropna()).prod():.2f}x')",
+    "pineScript": "//@version=5\nstrategy('Overnight Drift (Close to Open)', overlay=true, process_orders_on_close=true)\nif barstate.isconfirmed\n    strategy.entry('Overnight', strategy.long)\n    strategy.exit('Exit Open', 'Overnight', from_entry='Overnight')",
+    "tags": [
+      "Overnight Anomaly",
+      "SPY",
+      "Market Microstructure",
+      "MOC/MOO"
+    ]
+  },
+  {
+    "slug": "low-volatility-anomaly",
+    "name": "Low Volatility Equity Anomaly (USMV / SPLV)",
+    "shortName": "Low Volatility Anomaly",
+    "tagline": "Buys the least volatile quintile of S&P 500 stocks, harvesting superior risk-adjusted returns from the leverage aversion effect.",
+    "summary": "Contrary to textbook CAPM, decades of US equity research (Baker, Bradley & Wurgler; Frazzini & Pedersen's Betting Against Beta) show that low-volatility stocks deliver market-like long-term returns with substantially smaller drawdowns.",
+    "category": "factor-investing",
+    "assetClass": "US Equities",
+    "tickers": [
+      "SPLV",
+      "USMV",
+      "S&P 500"
+    ],
+    "frequency": "Quarterly",
+    "difficulty": "Beginner",
+    "featured": false,
+    "upvotes": 176,
+    "authorOrSource": "Baker, Bradley & Wurgler — Financial Analysts Journal (2011)",
+    "metrics": {
+      "cagr": 10.4,
+      "maxDrawdown": -21.8,
+      "sharpe": 0.87,
+      "winRate": 69,
+      "period": "1995–2025 (Ref)",
+      "benchmarkCagr": 10.2
+    },
+    "equityCurve": [
+      100,
+      106,
+      112,
+      118,
+      125,
+      132,
+      140,
+      147,
+      155,
+      165,
+      174,
+      186
+    ],
+    "entryRules": [
+      "At quarter-end, compute 252-day realized daily return volatility for all S&P 500 constituents.",
+      "Select the 100 lowest-volatility stocks (or use SPLV/USMV ETFs directly)."
+    ],
+    "exitRules": [
+      "Rebalance quarterly; weight holdings by inverse volatility (1 / σ)."
+    ],
+    "positionSizing": "Inverse-volatility weighted with a 25% sector cap to avoid over-concentrating in Utilities or Staples.",
+    "whenItWorks": [
+      "Market selloffs and late-cycle slowdowns where defensive cash-flow compounders hold up."
+    ],
+    "whenItFails": [
+      "Speculative high-beta rallies and sharp interest-rate spikes (since bond-proxy sectors get repriced)."
+    ],
+    "pythonCode": "import yfinance as yf\n\ntickers = ['JNJ','PG','KO','PEP','WMT','MCD','DUK','SO','CL','NVDA','TSLA','AMD']\nprices = yf.download(tickers, start='2023-01-01', auto_adjust=True)['Close']\nvol = prices.pct_change().std() * (252 ** 0.5)\nprint('Lowest Annualized Volatility Stocks:')\nprint(vol.nsmallest(5))",
+    "pineScript": "//@version=5\nindicator('252D Annualized Realized Volatility %', overlay=false)\nret = math.log(close / close[1])\nannVol = ta.stdev(ret, 252) * math.sqrt(252) * 100\nplot(annVol, color=color.teal, title='Annualized Vol %')",
+    "tags": [
+      "Low Volatility",
+      "Defensive",
+      "Betting Against Beta",
+      "Factor"
+    ]
+  },
+  {
+    "slug": "permanent-portfolio-browne",
+    "name": "Harry Browne's Permanent Portfolio",
+    "shortName": "Permanent Portfolio",
+    "tagline": "Equal 25% split across stocks, long bonds, cash, and gold built to weather any economic regime.",
+    "summary": "Designed in the 1980s by Harry Browne, the Permanent Portfolio maps one asset to each of the four economic states: Prosperity (VTI), Deflation (TLT), Recession (SHY/Cash), and Inflation (GLD). Its simplicity and rebalancing bands have stood the test of half a century.",
+    "category": "asset-allocation",
+    "assetClass": "US ETFs",
+    "tickers": [
+      "VTI",
+      "TLT",
+      "SHY",
+      "GLD"
+    ],
+    "frequency": "Annual",
+    "difficulty": "Beginner",
+    "featured": false,
+    "upvotes": 195,
+    "authorOrSource": "Harry Browne — Fail-Safe Investing (1999)",
+    "metrics": {
+      "cagr": 5.3,
+      "maxDrawdown": -17.5,
+      "sharpe": 0.74,
+      "winRate": 58,
+      "period": "2012–2026 (Yahoo Live)",
+      "benchmarkCagr": 14.2
+    },
+    "equityCurve": [
+      100.0,
+      100.5,
+      105.3,
+      110.3,
+      118.0,
+      119.7,
+      143.8,
+      170.5,
+      151.0,
+      171.9,
+      205.9,
+      217.1
+    ],
+    "entryRules": [
+      "Allocate 25% VTI (US Stocks), 25% TLT (Long-Term Treasuries), 25% SHY/SGOV (Cash/T-Bills), 25% GLD (Gold)."
+    ],
+    "exitRules": [
+      "Rebalance only when any asset breaches 35% (sell excess) or falls below 15% (buy back to 25%)."
+    ],
+    "positionSizing": "Strict 25/25/25/25 split with wide 15%/35% rebalancing bands.",
+    "whenItWorks": [
+      "Stagflation (1970s), deflationary crashes (2008), and geopolitical shocks where Gold + Cash cushion equities."
+    ],
+    "whenItFails": [
+      "Long disinflationary equity booms where holding 50% in cash + gold creates opportunity cost."
+    ],
+    "pythonCode": "import yfinance as yf\n\nprices = yf.download(['VTI','TLT','SHY','GLD'], start='2008-01-01', auto_adjust=True)['Close']\nrets = prices.pct_change().dropna().mean(axis=1)\nprint(f'Permanent Portfolio Growth: {(1 + rets).prod():.2f}x')",
+    "pineScript": "//@version=5\nindicator('Permanent Portfolio (25/25/25/25)', overlay=false)\nr = (request.security('VTI','D',close/close[1]-1) + request.security('TLT','D',close/close[1]-1) + request.security('SHY','D',close/close[1]-1) + request.security('GLD','D',close/close[1]-1)) / 4\nvar float eq = 100.0\neq := eq * (1 + r)\nplot(eq, color=color.blue)",
+    "tags": [
+      "All-Weather",
+      "Harry Browne",
+      "Gold",
+      "Capital Preservation"
+    ]
+  },
+  {
+    "slug": "pead-post-earnings-drift",
+    "name": "Post-Earnings Announcement Drift (PEAD)",
+    "shortName": "Post-Earnings Drift (PEAD)",
+    "tagline": "Buys US stocks with large positive earnings surprises and volume confirmation, holding for the 30–60 day institutional drift.",
+    "summary": "First discovered by Ball & Brown (1968), PEAD is one of finance's most persistent anomalies: stocks that crush consensus EPS and revenue estimates tend to continue drifting higher for weeks as analysts revise models and institutions build positions.",
+    "category": "volatility-event",
+    "assetClass": "US Equities",
+    "tickers": [
+      "US Mid/Large Cap Earnings"
+    ],
+    "frequency": "Daily",
+    "difficulty": "Advanced",
+    "featured": false,
+    "upvotes": 262,
+    "authorOrSource": "Ball & Brown (1968) / Bernard & Thomas (1989)",
+    "metrics": {
+      "cagr": 16.3,
+      "maxDrawdown": -24.7,
+      "sharpe": 1.04,
+      "winRate": 58,
+      "period": "2010–2025 (Ref)",
+      "benchmarkCagr": 12.1
+    },
+    "equityCurve": [
+      100,
+      111,
+      123,
+      134,
+      148,
+      161,
+      179,
+      195,
+      214,
+      236,
+      261,
+      289
+    ],
+    "entryRules": [
+      "Stock reports EPS surprise > +10% AND revenue beat vs. consensus.",
+      "Post-earnings day gaps up > +5% on volume > 3× its 20-day average volume.",
+      "Enter at the close of the earnings reaction day (or on breakout above the reaction day's high)."
+    ],
+    "exitRules": [
+      "Time exit: Hold for 45 trading days (or until 2 days before the next quarterly earnings report).",
+      "Hard stop-loss: Exit if price closes below the earnings gap-day low."
+    ],
+    "positionSizing": "Max 5–10% per earnings play, capped at 10 concurrent positions.",
+    "whenItWorks": [
+      "Strong earnings seasons in bull/neutral markets where institutional funds chase newly raised guidance."
+    ],
+    "whenItFails": [
+      "Bear markets where earnings gap-ups get sold into immediately ('fade the gap' regimes)."
+    ],
+    "pythonCode": "import yfinance as yf\n\n# Check for earnings gap + volume surge on any ticker\ndf = yf.download('NVDA', start='2024-01-01', auto_adjust=True)\ngap = (df['Open'].squeeze() / df['Close'].squeeze().shift(1) - 1)\nvol_ratio = df['Volume'].squeeze() / df['Volume'].squeeze().rolling(20).mean()\npead_days = df[(gap > 0.05) & (vol_ratio > 2.5)]\nprint('High-Volume Gap-Up Days:', pead_days.index.strftime('%Y-%m-%d').tolist())",
+    "pineScript": "//@version=5\nstrategy('PEAD Gap & Volume Surge', overlay=true)\ngapPct = (open / close[1] - 1) * 100\nvolSurge = volume > ta.sma(volume, 20) * 2.5\nvar int barsHeld = 0\nif gapPct > 5 and volSurge and strategy.position_size == 0\n    strategy.entry('PEAD Long', strategy.long)\n    barsHeld := 0\nif strategy.position_size > 0\n    barsHeld += 1\n    if barsHeld >= 45\n        strategy.close('PEAD Long')",
+    "tags": [
+      "Earnings",
+      "Event-Driven",
+      "Institutional Drift",
+      "Gap & Go"
+    ]
+  },
+  {
+    "slug": "vix-volatility-risk-premium",
+    "name": "VIX Contango & Volatility Risk Premium (VRP)",
+    "shortName": "Volatility Risk Premium",
+    "tagline": "Harvests the spread between implied volatility (VIX) and realized SPY volatility when the VIX futures curve is in contango.",
+    "summary": "Implied volatility consistently trades higher than subsequent realized volatility because investors pay an insurance premium for crash protection. This strategy holds SPY (or modest short-vol exposure like SVIX) only when VIX/VIX3M < 0.95 and exits immediately into Treasuries when the curve inverts.",
+    "category": "volatility-event",
+    "assetClass": "US ETFs",
+    "tickers": [
+      "SPY",
+      "SVIX",
+      "^VIX",
+      "^VIX3M",
+      "SGOV"
+    ],
+    "frequency": "Daily",
+    "difficulty": "Advanced",
+    "featured": false,
+    "upvotes": 227,
+    "authorOrSource": "Carr & Wu (2009) — Variance Risk Premiums",
+    "metrics": {
+      "cagr": 17.4,
+      "maxDrawdown": -26.8,
+      "sharpe": 1.09,
+      "winRate": 69,
+      "period": "2011–2025 (Ref)",
+      "benchmarkCagr": 12.6
+    },
+    "equityCurve": [
+      100,
+      112,
+      126,
+      141,
+      134,
+      155,
+      178,
+      196,
+      221,
+      245,
+      274,
+      308
+    ],
+    "entryRules": [
+      "Compute term-structure ratio: VIX / VIX3M (1-month vs 3-month implied volatility).",
+      "Risk-on when VIX / VIX3M < 0.93 AND VIX < 22 (healthy contango)."
+    ],
+    "exitRules": [
+      "Exit immediately into SGOV/T-bills when VIX / VIX3M >= 1.00 (backwardation / stress warning) or VIX spikes > 28."
+    ],
+    "positionSizing": "Strict sizing if using SVIX (max 10–15% of portfolio); can be scaled higher when applied as a risk-on filter for SPY/QQQ.",
+    "whenItWorks": [
+      "Calm or grinding bull markets (~80% of trading days) where VIX futures steadily roll down in contango."
+    ],
+    "whenItFails": [
+      "Single-day volatility explosions (Feb 2018 Volmageddon, Aug 2024 Yen carry unwind) if oversized in short-vol ETFs."
+    ],
+    "pythonCode": "import yfinance as yf\n\nvix = yf.download('^VIX', start='2020-01-01')['Close'].squeeze()\nvix3m = yf.download('^VIX3M', start='2020-01-01')['Close'].squeeze()\nratio = (vix / vix3m).dropna()\nprint(f'Latest VIX/VIX3M Ratio: {ratio.iloc[-1]:.3f} (Contango < 1.0)')",
+    "pineScript": "//@version=5\nindicator('VIX / VIX3M Term Structure Ratio', overlay=false)\nvix = request.security('CBOE:VIX', 'D', close)\nvix3m = request.security('CBOE:VIX3M', 'D', close)\nratio = vix / vix3m\nplot(ratio, color=ratio < 0.95 ? color.green : color.red, linewidth=2)\nhline(1.0, color=color.red, linestyle=hline.style_dashed)\nhline(0.93, color=color.green, linestyle=hline.style_dotted)",
+    "tags": [
+      "VIX",
+      "Term Structure",
+      "Contango",
+      "Risk Regime"
+    ]
+  },
+  {
+    "slug": "bollinger-band-pullback-reversion",
+    "name": "Bollinger Band Lower-Rail Pullback",
+    "shortName": "Bollinger Pullback",
+    "tagline": "Enters liquid US stocks closing below their 20-day lower Bollinger Band while remaining in a long-term uptrend.",
+    "summary": "A clean volatility-adjusted mean reversion setup. Unlike fixed percentage drops, using a 20-day, 2.0-standard-deviation lower Bollinger Band adapts automatically to each stock's current volatility regime.",
+    "category": "mean-reversion",
+    "assetClass": "US Equities",
+    "tickers": [
+      "SPY",
+      "QQQ",
+      "S&P 100"
+    ],
+    "frequency": "Daily",
+    "difficulty": "Beginner",
+    "featured": false,
+    "upvotes": 184,
+    "authorOrSource": "John Bollinger — Bollinger on Bollinger Bands (2001)",
+    "metrics": {
+      "cagr": 11.9,
+      "maxDrawdown": -17.4,
+      "sharpe": 0.97,
+      "winRate": 71,
+      "period": "2005–2025 (Ref)",
+      "benchmarkCagr": 10.4
+    },
+    "equityCurve": [
+      100,
+      106,
+      113,
+      119,
+      127,
+      134,
+      143,
+      151,
+      160,
+      171,
+      182,
+      194
+    ],
+    "entryRules": [
+      "Stock is a member of S&P 100 and trades above its 200-day SMA.",
+      "Closing price drops below the Lower Bollinger Band (SMA 20 - 2.0 × StdDev 20)."
+    ],
+    "exitRules": [
+      "Exit when price closes back above the middle band (20-day SMA) or after a 10-day time stop.",
+      "Catastrophe stop: -10% below entry."
+    ],
+    "positionSizing": "Max 10 concurrent positions at 10% equity each; rank candidates by steepest % distance below lower band.",
+    "whenItWorks": [
+      "Orderly bull markets with sector rotation dips."
+    ],
+    "whenItFails": [
+      "Walking the lower band during sudden earnings downgrades or macro panics."
+    ],
+    "pythonCode": "import yfinance as yf\n\ndf = yf.download('QQQ', start='2015-01-01', auto_adjust=True)\nclose = df['Close'].squeeze()\nsma20 = close.rolling(20).mean()\nstd20 = close.rolling(20).std()\nlower = sma20 - 2 * std20\nsma200 = close.rolling(200).mean()\nsignals = (close > sma200) & (close < lower)\nprint(f'Lower-Band Pullback Signals: {signals.sum()}')",
+    "pineScript": "//@version=5\nstrategy('Bollinger Lower-Rail Pullback', overlay=true, default_qty_type=strategy.percent_of_equity, default_qty_value=100)\n[mid, upper, lower] = ta.bb(close, 20, 2.0)\nsma200 = ta.sma(close, 200)\nif close > sma200 and close < lower\n    strategy.entry('BB Long', strategy.long)\nif close > mid\n    strategy.close('BB Long')\nplot(mid, color=color.gray)\nplot(lower, color=color.teal)",
+    "tags": [
+      "Bollinger Bands",
+      "Swing Trading",
+      "Mean Reversion",
+      "S&P 100"
+    ]
+  },
+  {
+    "slug": "quality-minus-junk-qmj",
+    "name": "Quality Minus Junk (QMJ) Compounders",
+    "shortName": "Quality Compounders (QMJ)",
+    "tagline": "Screens US equities for high profitability, stable margins, low leverage, and consistent earnings growth.",
+    "summary": "Inspired by Asness, Frazzini & Pedersen (AQR Capital), the long-only Quality strategy focuses on businesses with high ROE, gross profitability (GP/A), low debt-to-equity, and low earnings volatility—delivering resilient compounding across full market cycles.",
+    "category": "factor-investing",
+    "assetClass": "US Equities",
+    "tickers": [
+      "QUAL",
+      "US Large Caps"
+    ],
+    "frequency": "Quarterly",
+    "difficulty": "Intermediate",
+    "featured": false,
+    "upvotes": 203,
+    "authorOrSource": "Asness, Frazzini & Pedersen — Review of Accounting Studies (2019)",
+    "metrics": {
+      "cagr": 13.1,
+      "maxDrawdown": -24.1,
+      "sharpe": 0.91,
+      "winRate": 68,
+      "period": "2000–2025 (Ref)",
+      "benchmarkCagr": 8.6
+    },
+    "equityCurve": [
+      100,
+      109,
+      118,
+      127,
+      138,
+      149,
+      162,
+      175,
+      190,
+      206,
+      224,
+      244
+    ],
+    "entryRules": [
+      "Score US large/mid-cap stocks on 3 pillars: Return on Equity (ROE), Gross Profit / Total Assets (GP/A), and low Debt/Equity.",
+      "Exclude top decile of price volatility and negative free-cash-flow firms.",
+      "Buy the top 30 composite Quality stocks."
+    ],
+    "exitRules": [
+      "Rebalance quarterly; sell holdings that fall below the top 30% quality threshold."
+    ],
+    "positionSizing": "Equal-weighted 30 stocks (3.33% each) with a 25% max sector constraint.",
+    "whenItWorks": [
+      "Late-cycle slowdowns, credit crunches, and long-term buy-and-hold compounding."
+    ],
+    "whenItFails": [
+      "Early-cycle 'junk rallies' right after a recession bottom when heavily indebted cyclicals rebound fastest."
+    ],
+    "pythonCode": "import pandas as pd\n\n# Composite Z-score quality screen (plug in fundamental dataframe)\ndef score_quality(df: pd.DataFrame):\n    for col in ['roe', 'gross_profit_to_assets', 'neg_debt_to_equity']:\n        df[col + '_z'] = (df[col] - df[col].mean()) / df[col].std()\n    df['quality_score'] = df[['roe_z', 'gross_profit_to_assets_z', 'neg_debt_to_equity_z']].mean(axis=1)\n    return df.sort_values('quality_score', ascending=False).head(30)",
+    "pineScript": "//@version=5\nindicator('Quality ROE Check', overlay=false)\nroe = request.financial(syminfo.tickerid, 'RETURN_ON_EQUITY', 'TTM')\nplot(roe * 100, color=color.emerald, title='ROE %')\nhline(15, color=color.gray, linestyle=hline.style_dashed)",
+    "tags": [
+      "Quality Factor",
+      "AQR",
+      "Compounders",
+      "Fundamentals"
+    ]
+  },
+  {
+    "slug": "opening-range-breakout-5m",
+    "name": "5-Minute Opening Range Breakout (ORB)",
+    "shortName": "5-Min ORB (QQQ / TQQQ)",
+    "tagline": "Captures institutional morning order-flow imbalance by trading breakouts of the first 5-minute candle on high relative volume.",
+    "summary": "Documented by Toby Crabel and recently re-validated in a 2024 academic study by Zarattini, Barbon & Aziz on 'Stocks in Play', the 5-minute ORB enters in the direction of the first 5-minute bar breakout with an ATR-defined stop and closes flat before the 4:00 PM ET bell.",
+    "category": "trend-following",
+    "assetClass": "US Equities",
+    "tickers": [
+      "QQQ",
+      "TQQQ",
+      "Stocks in Play (RVOL > 2)"
+    ],
+    "frequency": "Intraday",
+    "difficulty": "Advanced",
+    "featured": false,
+    "upvotes": 312,
+    "authorOrSource": "Toby Crabel (1990) / Zarattini, Barbon & Aziz (2024)",
+    "metrics": {
+      "cagr": 19.5,
+      "maxDrawdown": -16.8,
+      "sharpe": 1.32,
+      "winRate": 47,
+      "period": "2016–2024 (Ref)",
+      "benchmarkCagr": 13.8
+    },
+    "equityCurve": [
+      100,
+      114,
+      128,
+      145,
+      161,
+      182,
+      204,
+      229,
+      251,
+      283,
+      315,
+      352
+    ],
+    "entryRules": [
+      "Pre-market scan: Select top 20 US stocks with Relative Volume (RVOL) > 2.0 and price > $5.",
+      "Observe the first 5-minute candle (9:30–9:35 AM ET): if bullish, place a buy-stop at its high; if bearish, place a sell-short stop at its low."
+    ],
+    "exitRules": [
+      "Stop-loss at the opposite side of the 5-minute opening range (or 10% of 14-day ATR, whichever is tighter).",
+      "Profit target at 2R–5R or flatten all open positions at 3:55 PM ET (zero overnight risk)."
+    ],
+    "positionSizing": "Risk 1% of account equity per trade based on opening range stop distance.",
+    "whenItWorks": [
+      "High-catalyst earnings and macro-news days with strong institutional directional order flow."
+    ],
+    "whenItFails": [
+      "Low-volume summer chop sessions where the first 5-minute candle gets immediately reversed."
+    ],
+    "pythonCode": "# Intraday 5-minute ORB logic (for Polygon / Alpaca 5m bars)\ndef evaluate_orb(df_5m):\n    first_bar = df_5m.iloc[0]\n    or_high, or_low = first_bar['High'], first_bar['Low']\n    is_bull = first_bar['Close'] > first_bar['Open']\n    for ts, bar in df_5m.iloc[1:].iterrows():\n        if is_bull and bar['High'] > or_high:\n            return {'side': 'LONG', 'entry': or_high, 'stop': or_low, 'time': ts}\n        if not is_bull and bar['Low'] < or_low:\n            return {'side': 'SHORT', 'entry': or_low, 'stop': or_high, 'time': ts}\n    return None",
+    "pineScript": "//@version=5\nstrategy('5-Min Opening Range Breakout', overlay=true)\nisFirstBar = session.isfirstbar_regular\nvar float orHigh = na\nvar float orLow = na\nif isFirstBar\n    orHigh := high\n    orLow := low\nif not isFirstBar and strategy.position_size == 0\n    if close > orHigh\n        strategy.entry('ORB Long', strategy.long)\n        strategy.exit('SL', 'ORB Long', stop=orLow)\nif hour == 15 and minute >= 55\n    strategy.close_all()",
+    "tags": [
+      "Intraday",
+      "ORB",
+      "Day Trading",
+      "Stocks in Play"
+    ]
+  },
+  {
+    "slug": "dividend-aristocrats-quality-income",
+    "name": "Dividend Aristocrats (25+ Year Growers)",
+    "shortName": "Dividend Aristocrats",
+    "tagline": "Equal-weights S&P 500 companies that have increased dividends every single year for 25+ consecutive years.",
+    "summary": "A battle-tested income and defensive growth strategy. Companies capable of raising cash dividends through dot-com busts, the 2008 crisis, and 2020 lockdowns possess durable competitive moats and disciplined capital allocation.",
+    "category": "factor-investing",
+    "assetClass": "US Equities",
+    "tickers": [
+      "NOBL",
+      "SCHD",
+      "S&P 500 Aristocrats"
+    ],
+    "frequency": "Quarterly",
+    "difficulty": "Beginner",
+    "featured": false,
+    "upvotes": 168,
+    "authorOrSource": "S&P Dow Jones Indices — S&P 500 Dividend Aristocrats Methodology",
+    "metrics": {
+      "cagr": 10.7,
+      "maxDrawdown": -25.4,
+      "sharpe": 0.81,
+      "winRate": 71,
+      "period": "2005–2025 (Ref)",
+      "benchmarkCagr": 10.4
+    },
+    "equityCurve": [
+      100,
+      107,
+      113,
+      120,
+      128,
+      136,
+      145,
+      154,
+      164,
+      174,
+      186,
+      198
+    ],
+    "entryRules": [
+      "S&P 500 constituent with 25+ consecutive years of dividend increases.",
+      "Minimum float-adjusted market cap of $3B and average daily value traded >= $5M.",
+      "Equal-weight all qualifying constituents (or hold NOBL / SCHD ETF)."
+    ],
+    "exitRules": [
+      "Remove any company that freezes or cuts its annual dividend; rebalance equal weights quarterly."
+    ],
+    "positionSizing": "Equal-weight across ~65 qualifying companies (~1.5% each), max 30% per GICS sector.",
+    "whenItWorks": [
+      "Rising-rate or uncertain economic periods where cash yield and balance sheet durability are rewarded."
+    ],
+    "whenItFails": [
+      "AI/Tech mega-cap bull markets where non-dividend-paying growth stocks dominate index returns."
+    ],
+    "pythonCode": "import yfinance as yf\n\nnobl = yf.download('NOBL', start='2014-01-01', auto_adjust=True)['Close'].squeeze()\nspy = yf.download('SPY', start='2014-01-01', auto_adjust=True)['Close'].squeeze()\nprint(f'NOBL Total Return: {(nobl.iloc[-1]/nobl.iloc[0] - 1):.1%}')\nprint(f'SPY  Total Return: {(spy.iloc[-1]/spy.iloc[0] - 1):.1%}')",
+    "pineScript": "//@version=5\nindicator('NOBL vs SPY Relative Strength', overlay=false)\nrs = request.security('NOBL', 'D', close) / request.security('SPY', 'D', close)\nplot(rs, color=color.blue, title='NOBL / SPY Ratio')",
+    "tags": [
+      "Dividends",
+      "Income",
+      "Defensive",
+      "Long-Term"
+    ]
+  },
+  {
+    "slug": "vigilant-asset-allocation-vaa",
+    "name": "Vigilant Asset Allocation (VAA-G4)",
+    "shortName": "Vigilant Asset Allocation",
+    "tagline": "Uses a fast 13612W weighted momentum canary across 4 global ETFs to switch 100% defensive at the first sign of stress.",
+    "summary": "Created by Wouter Keller & Jan Willem Keuning, VAA-G4 monitors 4 offensive ETFs (SPY, EFA, EEM, AGG). If all 4 have positive 13612W momentum, it buys the single strongest; if even one turns negative, it immediately rotates 100% into the strongest defensive bond ETF (LQD, IEF, or SHY).",
+    "category": "momentum",
+    "assetClass": "Multi-Asset",
+    "tickers": [
+      "SPY",
+      "EFA",
+      "EEM",
+      "AGG",
+      "LQD",
+      "IEF",
+      "SHY"
+    ],
+    "frequency": "Monthly",
+    "difficulty": "Intermediate",
+    "featured": true,
+    "upvotes": 284,
+    "authorOrSource": "Wouter J. Keller & Jan Willem Keuning (2017)",
+    "metrics": {
+      "cagr": 5.7,
+      "maxDrawdown": -19.0,
+      "sharpe": 0.66,
+      "winRate": 65,
+      "period": "2013–2026 (Yahoo Live)",
+      "benchmarkCagr": 14.0
+    },
+    "equityCurve": [
+      100.0,
+      115.4,
+      107.9,
+      113.8,
+      142.7,
+      146.9,
+      183.3,
+      193.1,
+      165.4,
+      180.1,
+      197.6,
+      216.9
+    ],
+    "entryRules": [
+      "At month-end, compute 13612W momentum score for SPY, EFA, EEM, AGG: 12×(1M) + 4×(3M) + 2×(6M) + 1×(12M).",
+      "If ALL 4 offensive ETFs have a momentum score > 0, allocate 100% to the single highest-scoring offensive ETF."
+    ],
+    "exitRules": [
+      "If ANY of the 4 offensive ETFs has a momentum score <= 0, rotate 100% into the highest-scoring defensive ETF among LQD, IEF, and SHY."
+    ],
+    "positionSizing": "100% concentrated into the winning offensive or defensive ETF each month.",
+    "whenItWorks": [
+      "Fast-developing global bear markets where emerging markets (EEM) or bonds (AGG) break down early."
+    ],
+    "whenItFails": [
+      "High-turnover choppy years where one canary ETF flickers around zero, causing frequent defensive switches."
+    ],
+    "pythonCode": "import yfinance as yf\n\ntickers = ['SPY','EFA','EEM','AGG','LQD','IEF','SHY']\nm = yf.download(tickers, start='2010-01-01', auto_adjust=True)['Close'].resample('ME').last()\nscore = 12*m.pct_change(1) + 4*m.pct_change(3) + 2*m.pct_change(6) + m.pct_change(12)\nlast = score.iloc[-1]\npick = last[['SPY','EFA','EEM','AGG']].idxmax() if (last[['SPY','EFA','EEM','AGG']] > 0).all() else last[['LQD','IEF','SHY']].idxmax()\nprint('VAA-G4 Monthly Pick:', pick)",
+    "pineScript": "//@version=5\nindicator('13612W Momentum Score (VAA)', overlay=false)\ns = 12*(close/close[21]-1) + 4*(close/close[63]-1) + 2*(close/close[126]-1) + (close/close[252]-1)\nplot(s*100, color=s > 0 ? color.emerald : color.red, style=plot.style_histogram)",
+    "tags": [
+      "VAA",
+      "Canary Momentum",
+      "Crash Protection",
+      "Wouter Keller"
+    ]
+  },
+  {
+    "slug": "lethargic-asset-allocation-laa",
+    "name": "Lethargic Asset Allocation (LAA)",
+    "shortName": "Lethargic Asset Allocation",
+    "tagline": "Holds 75% static value/gold/bonds and toggles only the remaining 25% between QQQ and SHY based on SPY 200-SMA & unemployment.",
+    "summary": "Designed by Wouter Keller for ultra-low turnover, LAA keeps 25% IWD (Large Value), 25% GLD (Gold), and 25% IEF (7-10Y Treasuries) permanently, while switching the final 25% sleeve between QQQ and SHY using macro unemployment trend and SPY's 200-day SMA.",
+    "category": "momentum",
+    "assetClass": "Multi-Asset",
+    "tickers": [
+      "IWD",
+      "GLD",
+      "IEF",
+      "QQQ",
+      "SHY",
+      "SPY"
+    ],
+    "frequency": "Monthly",
+    "difficulty": "Beginner",
+    "upvotes": 215,
+    "authorOrSource": "Wouter J. Keller — AllocateSmartly / LAA (2019)",
+    "metrics": {
+      "cagr": 10.2,
+      "maxDrawdown": -13.1,
+      "sharpe": 1.08,
+      "winRate": 68,
+      "period": "2008–2025 (Ref)",
+      "benchmarkCagr": 10.6
+    },
+    "equityCurve": [
+      100,
+      106,
+      113,
+      120,
+      128,
+      136,
+      145,
+      155,
+      161,
+      173,
+      185,
+      198
+    ],
+    "entryRules": [
+      "Maintain permanent 25% sleeves in IWD, GLD, and IEF.",
+      "Allocate the remaining 25% to QQQ unless BOTH US unemployment is rising above its 12-month SMA AND SPY is below its 200-day SMA."
+    ],
+    "exitRules": [
+      "Switch the 25% QQQ sleeve into SHY only when both recessionary triggers (SPY < 200-SMA and rising unemployment) align."
+    ],
+    "positionSizing": "Four equal 25% sleeves; averages less than 1 trade per year.",
+    "whenItWorks": [
+      "Taxable accounts seeking tactical crash protection with near-zero annual turnover."
+    ],
+    "whenItFails": [
+      "Short non-recessionary corrections where unemployment stays low."
+    ],
+    "pythonCode": "import yfinance as yf\n\nprices = yf.download(['IWD','GLD','IEF','QQQ','SHY','SPY'], start='2010-01-01', auto_adjust=True)['Close']\nspy_above = prices['SPY'].iloc[-1] > prices['SPY'].rolling(200).mean().iloc[-1]\nprint('25% Growth Sleeve:', 'QQQ' if spy_above else 'Check FRED UNRATE -> SHY')",
+    "pineScript": "//@version=5\nindicator('LAA SPY 200-SMA Regime', overlay=true)\nsma200 = ta.sma(close, 200)\nplot(sma200, color=close > sma200 ? color.green : color.red, linewidth=2)",
+    "tags": [
+      "Low Turnover",
+      "Macro Filter",
+      "Tax Efficient",
+      "Wouter Keller"
+    ]
+  },
+  {
+    "slug": "adaptive-asset-allocation-aaa",
+    "name": "Adaptive Asset Allocation (AAA)",
+    "shortName": "Adaptive Asset Allocation",
+    "tagline": "Selects the top 5 trending global ETFs by 6-month momentum and sizes them using minimum-variance / inverse volatility.",
+    "summary": "Published by Adam Butler, Mike Philbrick, and Rodrigo Gordillo (ReSolve Asset Management), AAA combines momentum selection with volatility-based risk budgeting across a 10-ETF global universe.",
+    "category": "momentum",
+    "assetClass": "Multi-Asset",
+    "tickers": [
+      "SPY",
+      "VGK",
+      "EWJ",
+      "EEM",
+      "VNQ",
+      "RWX",
+      "IEF",
+      "TLT",
+      "DBC",
+      "GLD"
+    ],
+    "frequency": "Monthly",
+    "difficulty": "Advanced",
+    "upvotes": 198,
+    "authorOrSource": "Butler, Philbrick & Gordillo — Adaptive Asset Allocation (2012)",
+    "metrics": {
+      "cagr": 10.9,
+      "maxDrawdown": -14.2,
+      "sharpe": 1.06,
+      "winRate": 64,
+      "period": "2008–2025 (Ref)",
+      "benchmarkCagr": 10.6
+    },
+    "equityCurve": [
+      100,
+      107,
+      114,
+      121,
+      129,
+      137,
+      146,
+      156,
+      165,
+      177,
+      190,
+      204
+    ],
+    "entryRules": [
+      "At month-end, rank 10 global asset-class ETFs by 6-month total return.",
+      "Select the top 5 ETFs.",
+      "Weight those 5 ETFs by inverse 60-day realized volatility (or minimum-variance optimization)."
+    ],
+    "exitRules": [
+      "Re-rank and rebalance weights at the end of every calendar month."
+    ],
+    "positionSizing": "Risk-balanced weights across the top 5 momentum leaders so low-vol bonds receive larger capital weights than high-vol equities.",
+    "whenItWorks": [
+      "Multi-asset regime shifts where combining momentum + low volatility prevents concentration blowups."
+    ],
+    "whenItFails": [
+      "High-correlation global selloffs where bonds and equities drop together."
+    ],
+    "pythonCode": "import yfinance as yf\n\netfs = ['SPY','VGK','EWJ','EEM','VNQ','IEF','TLT','DBC','GLD']\np = yf.download(etfs, start='2015-01-01', auto_adjust=True)['Close']\ntop5 = (p.iloc[-1] / p.iloc[-126] - 1).nlargest(5).index\ninv_vol = 1 / p[top5].pct_change().tail(60).std()\nweights = inv_vol / inv_vol.sum()\nprint(weights.round(3))",
+    "pineScript": "//@version=5\nindicator('6-Month Momentum / Volatility Ratio', overlay=false)\nmom = close / close[126] - 1\nvol = ta.stdev(close/close[1]-1, 60) * math.sqrt(252)\nplot(mom / vol, color=color.teal)",
+    "tags": [
+      "Risk Budgeting",
+      "Inverse Volatility",
+      "Global ETFs",
+      "ReSolve"
+    ]
+  },
+  {
+    "slug": "accelerating-dual-momentum",
+    "name": "Accelerating Dual Momentum (ADM)",
+    "shortName": "Accelerating Dual Momentum",
+    "tagline": "Faster 1M/3M/6M version of Dual Momentum rotating between SPY, international small caps (SCZ), and long Treasuries (TLT).",
+    "summary": "Developed by Engineered Portfolio, ADM replaces Gary Antonacci's 12-month lookback with an average of 1-, 3-, and 6-month returns to react much faster to V-shaped market turns and regime shifts.",
+    "category": "momentum",
+    "assetClass": "US ETFs",
+    "tickers": [
+      "SPY",
+      "SCZ",
+      "TLT"
+    ],
+    "frequency": "Monthly",
+    "difficulty": "Beginner",
+    "upvotes": 187,
+    "authorOrSource": "Engineered Portfolio — Accelerating Dual Momentum (2017)",
+    "metrics": {
+      "cagr": 14.4,
+      "maxDrawdown": -21.5,
+      "sharpe": 0.92,
+      "winRate": 61,
+      "period": "2008–2025 (Ref)",
+      "benchmarkCagr": 10.6
+    },
+    "equityCurve": [
+      100,
+      110,
+      121,
+      119,
+      136,
+      152,
+      165,
+      184,
+      198,
+      219,
+      241,
+      268
+    ],
+    "entryRules": [
+      "At month-end, compute Momentum Score = (1M Return + 3M Return + 6M Return) / 3 for SPY and SCZ.",
+      "If the higher-scoring equity ETF has a score > 0, invest 100% in that ETF."
+    ],
+    "exitRules": [
+      "If both SPY and SCZ have a negative blended score, rotate 100% into TLT (or SHY in rising-rate regimes)."
+    ],
+    "positionSizing": "100% single-ETF monthly rotation.",
+    "whenItWorks": [
+      "Fast V-shaped crashes and sharp rebounds where 12-month lookbacks lag."
+    ],
+    "whenItFails": [
+      "Short-term whipsaw corrections and rate-spike years where TLT falls alongside SPY."
+    ],
+    "pythonCode": "import yfinance as yf\n\nm = yf.download(['SPY','SCZ','TLT'], start='2010-01-01', auto_adjust=True)['Close'].resample('ME').last()\nscore = (m.pct_change(1) + m.pct_change(3) + m.pct_change(6)) / 3\nlast = score.iloc[-1]\npick = 'TLT' if max(last['SPY'], last['SCZ']) <= 0 else ('SPY' if last['SPY'] >= last['SCZ'] else 'SCZ')\nprint('ADM Pick:', pick)",
+    "pineScript": "//@version=5\nindicator('ADM 1-3-6M Score', overlay=false)\ns = ((close/close[21]-1) + (close/close[63]-1) + (close/close[126]-1)) / 3\nplot(s*100, color=s > 0 ? color.green : color.red)",
+    "tags": [
+      "Dual Momentum",
+      "Fast Lookback",
+      "ETF Rotation"
+    ]
+  },
+  {
+    "slug": "52-week-high-momentum",
+    "name": "52-Week High Proximity Momentum",
+    "shortName": "52-Week High Momentum",
+    "tagline": "Buys US stocks trading closest to their 52-week high, exploiting investor anchoring bias.",
+    "summary": "George & Hwang (2004, Journal of Finance) showed that nearness to the 52-week high explains much of traditional momentum profits with significantly lower crash risk, because investors anchor to prior highs and underreact to good news.",
+    "category": "momentum",
+    "assetClass": "US Equities",
+    "tickers": [
+      "S&P 500 Constituents"
+    ],
+    "frequency": "Monthly",
+    "difficulty": "Intermediate",
+    "upvotes": 173,
+    "authorOrSource": "Thomas J. George & Chuan-Yang Hwang — Journal of Finance (2004)",
+    "metrics": {
+      "cagr": 14.1,
+      "maxDrawdown": -26.8,
+      "sharpe": 0.88,
+      "winRate": 62,
+      "period": "2000–2025 (Ref)",
+      "benchmarkCagr": 8.6
+    },
+    "equityCurve": [
+      100,
+      111,
+      123,
+      129,
+      144,
+      159,
+      174,
+      191,
+      206,
+      228,
+      251,
+      278
+    ],
+    "entryRules": [
+      "Compute Nearness Ratio = Current Close / 252-Day High for all S&P 500 stocks.",
+      "Buy the top 25 stocks with Nearness Ratio closest to 1.00 (typically > 0.96)."
+    ],
+    "exitRules": [
+      "Rebalance monthly; sell stocks falling more than 12% below their 52-week high."
+    ],
+    "positionSizing": "Equal-weighted 25-stock portfolio (4% per stock).",
+    "whenItWorks": [
+      "Sustained institutional accumulation trends and post-breakout discovery phases."
+    ],
+    "whenItFails": [
+      "Sudden broad market tops where leadership stocks reverse sharply."
+    ],
+    "pythonCode": "import yfinance as yf\n\nuniverse = ['AAPL','MSFT','NVDA','AMZN','META','GOOGL','LLY','JPM','COST','WMT','AVGO','V']\np = yf.download(universe, start='2024-01-01', auto_adjust=True)['Close']\nnearness = p.iloc[-1] / p.rolling(252).max().iloc[-1]\nprint(nearness.nlargest(5))",
+    "pineScript": "//@version=5\nindicator('52-Week High Proximity', overlay=false)\nratio = close / ta.highest(high, 252)\nplot(ratio * 100, color=ratio > 0.95 ? color.emerald : color.gray)",
+    "tags": [
+      "Behavioral Finance",
+      "Anchoring Bias",
+      "52W High",
+      "S&P 500"
+    ]
+  },
+  {
+    "slug": "nasdaq-100-top-momentum",
+    "name": "Nasdaq-100 Top-5 Monthly Momentum",
+    "shortName": "Nasdaq-100 Top-5 Momentum",
+    "tagline": "Concentrated growth momentum portfolio holding the 5 strongest QQQ stocks each month with a QQQ 200-SMA safety switch.",
+    "summary": "A high-conviction US tech & growth momentum strategy that ranks Nasdaq-100 stocks by 6-month risk-adjusted return (return / volatility) and steps into Treasury bills whenever QQQ closes below its 200-day SMA.",
+    "category": "momentum",
+    "assetClass": "US Equities",
+    "tickers": [
+      "QQQ",
+      "NVDA",
+      "MSFT",
+      "AAPL",
+      "META",
+      "AVGO",
+      "SGOV"
+    ],
+    "frequency": "Monthly",
+    "difficulty": "Intermediate",
+    "upvotes": 221,
+    "authorOrSource": "Andreas Clenow — Stocks on the Move (Adapted for QQQ)",
+    "metrics": {
+      "cagr": 18.6,
+      "maxDrawdown": -27.4,
+      "sharpe": 1.02,
+      "winRate": 59,
+      "period": "2010–2025 (Ref)",
+      "benchmarkCagr": 17.8
+    },
+    "equityCurve": [
+      100,
+      118,
+      137,
+      148,
+      179,
+      215,
+      241,
+      289,
+      274,
+      345,
+      412,
+      495
+    ],
+    "entryRules": [
+      "Regime filter: QQQ must close above its 200-day SMA at month-end.",
+      "Rank Nasdaq-100 stocks by 6-month return divided by 60-day volatility (Sharpe-like momentum).",
+      "Buy the top 5 stocks (exclude any stock that had a single-day gap > 15% in the past 60 days)."
+    ],
+    "exitRules": [
+      "Rotate 100% into SGOV if QQQ closes below its 200-day SMA; otherwise rebalance top 5 monthly."
+    ],
+    "positionSizing": "20% per stock (5 names) or inverse-ATR weighted.",
+    "whenItWorks": [
+      "Secular technology innovation waves with strong earnings momentum."
+    ],
+    "whenItFails": [
+      "High-concentration earnings misses in one of the 5 names."
+    ],
+    "pythonCode": "import yfinance as yf\n\nnq = ['AAPL','MSFT','NVDA','AMZN','META','GOOGL','AVGO','COST','NFLX','AMD','ADBE','PEP']\np = yf.download(nq, start='2023-01-01', auto_adjust=True)['Close']\nscore = (p.iloc[-1]/p.iloc[-126]-1) / (p.pct_change().tail(60).std() * (252**0.5))\nprint('Top 5 Risk-Adjusted Momentum:', score.nlargest(5).round(2).to_dict())",
+    "pineScript": "//@version=5\nindicator('6M Risk-Adjusted Momentum', overlay=false)\nmom = close / close[126] - 1\nvol = ta.stdev(close/close[1]-1, 60) * math.sqrt(252)\nplot(mom / vol, color=color.indigo)",
+    "tags": [
+      "Nasdaq-100",
+      "Growth",
+      "Clenow",
+      "High Beta"
+    ]
+  },
+  {
+    "slug": "small-cap-vs-large-cap-rotation",
+    "name": "Small-Cap vs Large-Cap ETF Rotation (IWM / SPY)",
+    "shortName": "Small vs Large Cap Rotation",
+    "tagline": "Switches monthly between Russell 2000 (IWM) and S&P 500 (SPY) based on 6-month relative strength with a cash filter.",
+    "summary": "US small-cap and large-cap cycles often persist for years (small caps led 2000–2013; large caps led 2014–2025). This simple two-ETF rotation captures whichever size factor is currently in institutional favor.",
+    "category": "momentum",
+    "assetClass": "US ETFs",
+    "tickers": [
+      "SPY",
+      "IWM",
+      "SHY"
+    ],
+    "frequency": "Monthly",
+    "difficulty": "Beginner",
+    "upvotes": 142,
+    "authorOrSource": "Classic Size-Factor Momentum Rotation",
+    "metrics": {
+      "cagr": 7.3,
+      "maxDrawdown": -31.4,
+      "sharpe": 0.57,
+      "winRate": 63,
+      "period": "2012–2026 (Yahoo Live)",
+      "benchmarkCagr": 14.3
+    },
+    "equityCurve": [
+      100.0,
+      142.3,
+      168.4,
+      148.3,
+      185.0,
+      167.4,
+      142.0,
+      213.5,
+      202.2,
+      233.8,
+      238.7,
+      275.0
+    ],
+    "entryRules": [
+      "At month-end, compute 6-month total return of SPY, IWM, and SHY.",
+      "Buy whichever of SPY or IWM has the higher 6-month return, provided it exceeds SHY."
+    ],
+    "exitRules": [
+      "If both SPY and IWM underperform SHY over 6 months, hold 100% SHY."
+    ],
+    "positionSizing": "100% allocated to the winning ETF each month.",
+    "whenItWorks": [
+      "Multi-year style leadership regimes (Fed rate cuts favoring IWM or mega-cap dominance favoring SPY)."
+    ],
+    "whenItFails": [
+      "Short-term mean-reverting rotations between mega-caps and small-caps."
+    ],
+    "pythonCode": "import yfinance as yf\n\nm = yf.download(['SPY','IWM','SHY'], start='2010-01-01', auto_adjust=True)['Close'].resample('ME').last()\nr6 = m.pct_change(6).iloc[-1]\nprint('6M Returns:', r6.round(4).to_dict())",
+    "pineScript": "//@version=5\nindicator('IWM / SPY Relative Strength', overlay=false)\nrs = request.security('IWM','D',close) / request.security('SPY','D',close)\nplot(rs, color=color.blue)\nplot(ta.sma(rs, 126), color=color.orange)",
+    "tags": [
+      "Size Factor",
+      "IWM",
+      "SPY",
+      "Simple ETF"
+    ]
+  },
+  {
+    "slug": "ibs-internal-bar-strength",
+    "name": "Internal Bar Strength (IBS < 0.2) Mean Reversion",
+    "shortName": "IBS Mean Reversion",
+    "tagline": "Buys SPY/QQQ when daily close finishes in the bottom 20% of its intraday range and exits on a strong close above 80%.",
+    "summary": "One of the simplest, highest-Sharpe short-term anomalies in US index ETFs. IBS = (Close - Low) / (High - Low) measures intraday selling pressure; buying extreme weak closes on SPY/QQQ and selling on strong bounces has worked consistently for decades.",
+    "category": "mean-reversion",
+    "assetClass": "US ETFs",
+    "tickers": [
+      "SPY",
+      "QQQ",
+      "DIA"
+    ],
+    "frequency": "Daily",
+    "difficulty": "Beginner",
+    "featured": true,
+    "upvotes": 336,
+    "authorOrSource": "Alexander Pagonidis / QuantifiedStrategies Research",
+    "metrics": {
+      "cagr": 5.1,
+      "maxDrawdown": -13.8,
+      "sharpe": 0.6,
+      "winRate": 57,
+      "period": "2017–2026 (Yahoo Live)",
+      "benchmarkCagr": 14.5
+    },
+    "equityCurve": [
+      100.0,
+      91.6,
+      97.4,
+      96.0,
+      114.0,
+      125.5,
+      123.1,
+      129.8,
+      137.9,
+      137.2,
+      155.9,
+      157.6
+    ],
+    "entryRules": [
+      "Compute daily Internal Bar Strength: IBS = (Close - Low) / (High - Low).",
+      "Buy SPY or QQQ at the market close when IBS < 0.20 (and optional filter: Close > 200-day SMA)."
+    ],
+    "exitRules": [
+      "Sell at the market close when IBS > 0.80 (or when Close > yesterday's High)."
+    ],
+    "positionSizing": "100% of swing sleeve; invested roughly 30–35% of trading days.",
+    "whenItWorks": [
+      "Choppy, range-bound, or gently rising US index markets."
+    ],
+    "whenItFails": [
+      "Multi-day crash waterfalls where SPY closes at its low 4 days in a row."
+    ],
+    "pythonCode": "import yfinance as yf\n\ndf = yf.download('SPY', start='2010-01-01', auto_adjust=True)\nh, l, c = df['High'].squeeze(), df['Low'].squeeze(), df['Close'].squeeze()\nibs = (c - l) / (h - l)\nprint(f'Latest SPY IBS: {ibs.iloc[-1]:.2f} (Entry < 0.20, Exit > 0.80)')",
+    "pineScript": "//@version=5\nstrategy('IBS Mean Reversion (SPY)', overlay=true, default_qty_type=strategy.percent_of_equity, default_qty_value=100)\nibs = (close - low) / math.max(high - low, 0.0001)\nif ibs < 0.20 and close > ta.sma(close, 200)\n    strategy.entry('IBS Long', strategy.long)\nif ibs > 0.80\n    strategy.close('IBS Long')",
+    "tags": [
+      "IBS",
+      "High Win Rate",
+      "Short-Term",
+      "SPY"
+    ]
+  },
+  {
+    "slug": "three-down-days-reversion",
+    "name": "Three Consecutive Down Days in Uptrend",
+    "shortName": "3 Down Days Pullback",
+    "tagline": "Buys SPY/QQQ after 3 straight red closes above the 200-day SMA and exits on the first green close above yesterday's high.",
+    "summary": "A classic price-action mean reversion rule requiring zero indicators beyond a 200-day moving average. Three consecutive down days in a healthy US bull market frequently exhaust short-term sellers.",
+    "category": "mean-reversion",
+    "assetClass": "US ETFs",
+    "tickers": [
+      "SPY",
+      "QQQ",
+      "IWM"
+    ],
+    "frequency": "Daily",
+    "difficulty": "Beginner",
+    "upvotes": 192,
+    "authorOrSource": "Classic US Index Mean Reversion Literature",
+    "metrics": {
+      "cagr": 4.2,
+      "maxDrawdown": -9.0,
+      "sharpe": 0.65,
+      "winRate": 60,
+      "period": "2017–2026 (Yahoo Live)",
+      "benchmarkCagr": 14.5
+    },
+    "equityCurve": [
+      100.0,
+      101.8,
+      102.0,
+      97.6,
+      106.2,
+      120.1,
+      121.4,
+      124.4,
+      129.8,
+      132.8,
+      141.1,
+      146.4
+    ],
+    "entryRules": [
+      "Close > 200-day SMA.",
+      "Close < Close[1] AND Close[1] < Close[2] AND Close[2] < Close[3] (3 consecutive lower closes)."
+    ],
+    "exitRules": [
+      "Exit at the close when Close > High[1] (yesterday's high)."
+    ],
+    "positionSizing": "100% sleeve; very low market exposure (~15% of days), ideal for pairing with T-bill yield.",
+    "whenItWorks": [
+      "Orderly bull markets with regular 2–3 day profit-taking dips."
+    ],
+    "whenItFails": [
+      "Rapid trend reversals right before breaking the 200-day SMA."
+    ],
+    "pythonCode": "import yfinance as yf\n\nc = yf.download('SPY', start='2010-01-01', auto_adjust=True)['Close'].squeeze()\ndown3 = (c < c.shift(1)) & (c.shift(1) < c.shift(2)) & (c.shift(2) < c.shift(3))\nentry = down3 & (c > c.rolling(200).mean())\nprint('3-Down-Day Signals:', int(entry.sum()))",
+    "pineScript": "//@version=5\nstrategy('3 Down Days Pullback', overlay=true)\ndown3 = close < close[1] and close[1] < close[2] and close[2] < close[3]\nif down3 and close > ta.sma(close, 200)\n    strategy.entry('Long', strategy.long)\nif close > high[1]\n    strategy.close('Long')",
+    "tags": [
+      "Price Action",
+      "Mean Reversion",
+      "Low Exposure"
+    ]
+  },
+  {
+    "slug": "connors-crsi-pullback",
+    "name": "ConnorsRSI (CRSI < 15) Swing Pullback",
+    "shortName": "ConnorsRSI Swing",
+    "tagline": "Blends 3-day RSI, streak length RSI, and 100-day ROC percentile to pinpoint extreme short-term exhaustion.",
+    "summary": "An evolution of RSI(2) introduced by Larry Connors in 2012, ConnorsRSI combines price momentum, consecutive up/down streak duration, and relative magnitude of the latest move into a single 0–100 oscillator.",
+    "category": "mean-reversion",
+    "assetClass": "US Equities",
+    "tickers": [
+      "SPY",
+      "QQQ",
+      "S&P 100"
+    ],
+    "frequency": "Daily",
+    "difficulty": "Intermediate",
+    "upvotes": 179,
+    "authorOrSource": "Larry Connors — An Introduction to ConnorsRSI (2012)",
+    "metrics": {
+      "cagr": 12.2,
+      "maxDrawdown": -16.1,
+      "sharpe": 1.11,
+      "winRate": 74,
+      "period": "2005–2025 (Ref)",
+      "benchmarkCagr": 10.4
+    },
+    "equityCurve": [
+      100,
+      107,
+      114,
+      121,
+      130,
+      139,
+      148,
+      159,
+      170,
+      182,
+      196,
+      211
+    ],
+    "entryRules": [
+      "Stock/ETF trades above its 200-day SMA.",
+      "ConnorsRSI(3, 2, 100) closes below 15."
+    ],
+    "exitRules": [
+      "Exit when ConnorsRSI(3, 2, 100) closes above 70."
+    ],
+    "positionSizing": "Equal-weight up to 5 concurrent US large-cap or ETF positions.",
+    "whenItWorks": [
+      "High-liquidity S&P 100 names experiencing temporary sympathy selloffs."
+    ],
+    "whenItFails": [
+      "Earnings-gap collapses where momentum continues lower for weeks."
+    ],
+    "pythonCode": "import yfinance as yf\nimport pandas as pd\n\nc = yf.download('QQQ', start='2015-01-01', auto_adjust=True)['Close'].squeeze()\nroc1 = c.pct_change()\npct_rank = roc1.rolling(100).apply(lambda x: (x.iloc[-1] > x[:-1]).mean() * 100)\nprint('Latest 100D ROC Percentile:', round(pct_rank.iloc[-1], 1))",
+    "pineScript": "//@version=5\nstrategy('ConnorsRSI Pullback', overlay=true)\nrsi3 = ta.rsi(close, 3)\nrocRank = ta.percentrank(ta.roc(close, 1), 100)\ncrsi = (rsi3 + rocRank) / 2\nif close > ta.sma(close, 200) and crsi < 15\n    strategy.entry('CRSI Long', strategy.long)\nif crsi > 70\n    strategy.close('CRSI Long')",
+    "tags": [
+      "ConnorsRSI",
+      "Oscillator",
+      "Swing Trading"
+    ]
+  },
+  {
+    "slug": "rsi-2-cumulative-pullback",
+    "name": "Cumulative 2-Day RSI(2) Pullback",
+    "shortName": "Cumulative RSI(2)",
+    "tagline": "Waits for a 2-day sum of RSI(2) below 25 (two consecutive oversold days) for even higher win-rate entries.",
+    "summary": "Instead of buying on the first oversold day, Cumulative RSI(2) sums the last two days of RSI(2) readings and enters only when sustained panic pushes the 2-day total under 25.",
+    "category": "mean-reversion",
+    "assetClass": "US ETFs",
+    "tickers": [
+      "SPY",
+      "QQQ",
+      "XLK"
+    ],
+    "frequency": "Daily",
+    "difficulty": "Beginner",
+    "upvotes": 164,
+    "authorOrSource": "Larry Connors & Cesar Alvarez — High Probability ETF Trading (2009)",
+    "metrics": {
+      "cagr": 10.6,
+      "maxDrawdown": -13.9,
+      "sharpe": 1.15,
+      "winRate": 78,
+      "period": "2000–2025 (Ref)",
+      "benchmarkCagr": 8.6
+    },
+    "equityCurve": [
+      100,
+      105,
+      111,
+      117,
+      124,
+      131,
+      139,
+      147,
+      156,
+      166,
+      177,
+      189
+    ],
+    "entryRules": [
+      "Close > 200-day SMA.",
+      "2-day sum of RSI(2) = RSI(2)[0] + RSI(2)[1] < 25."
+    ],
+    "exitRules": [
+      "Exit when RSI(2) closes above 65 (or Close > 5-day SMA)."
+    ],
+    "positionSizing": "100% of allocated swing sleeve; fewer signals than standard RSI(2) but higher average gain per trade.",
+    "whenItWorks": [
+      "Multi-day panic flushes inside secular bull markets."
+    ],
+    "whenItFails": [
+      "Rapid V-bottoms that bounce after just 1 red day (missed signals)."
+    ],
+    "pythonCode": "import yfinance as yf\n\nc = yf.download('SPY', start='2010-01-01', auto_adjust=True)['Close'].squeeze()\nd = c.diff()\nrsi2 = 100 - 100 / (1 + d.clip(lower=0).ewm(alpha=0.5, adjust=False).mean() / (-d.clip(upper=0)).ewm(alpha=0.5, adjust=False).mean())\ncum_rsi = rsi2 + rsi2.shift(1)\nprint('Cumulative RSI(2) < 25 days:', int(((c > c.rolling(200).mean()) & (cum_rsi < 25)).sum()))",
+    "pineScript": "//@version=5\nstrategy('Cumulative RSI(2)', overlay=true)\nrsi2 = ta.rsi(close, 2)\ncumRsi = rsi2 + rsi2[1]\nif close > ta.sma(close, 200) and cumRsi < 25\n    strategy.entry('Long', strategy.long)\nif rsi2 > 65\n    strategy.close('Long')",
+    "tags": [
+      "Cumulative RSI",
+      "High Win Rate",
+      "ETF Swing"
+    ]
+  },
+  {
+    "slug": "vix-stretch-mean-reversion",
+    "name": "VIX Stretch Above 10-Day SMA (CVR3)",
+    "shortName": "VIX Stretch Reversion",
+    "tagline": "Buys SPY when fear spikes push VIX 10%+ above its 10-day moving average, exiting as volatility normalizes.",
+    "summary": "Adapted from Larry Connors' VIX Reversal (CVR) studies, this contrarian strategy uses sudden spikes in implied volatility (VIX stretched far above its short-term mean) as an objective fear gauge to buy SPY.",
+    "category": "mean-reversion",
+    "assetClass": "US ETFs",
+    "tickers": [
+      "SPY",
+      "^VIX"
+    ],
+    "frequency": "Daily",
+    "difficulty": "Intermediate",
+    "upvotes": 204,
+    "authorOrSource": "Larry Connors — VIX Reversal Studies (CVR)",
+    "metrics": {
+      "cagr": 9.8,
+      "maxDrawdown": -16.2,
+      "sharpe": 1.01,
+      "winRate": 71,
+      "period": "2004–2025 (Ref)",
+      "benchmarkCagr": 10.1
+    },
+    "equityCurve": [
+      100,
+      105,
+      111,
+      116,
+      123,
+      130,
+      137,
+      145,
+      154,
+      164,
+      174,
+      186
+    ],
+    "entryRules": [
+      "SPY trades above its 200-day SMA.",
+      "VIX closes at least 10% above its 10-day Simple Moving Average AND has risen for 2+ consecutive days."
+    ],
+    "exitRules": [
+      "Exit SPY when VIX closes back below its 10-day SMA (or SPY RSI(2) > 70)."
+    ],
+    "positionSizing": "100% swing sleeve; captures high-conviction fear spikes.",
+    "whenItWorks": [
+      "Headline-driven geopolitical or macro scares that quickly fade."
+    ],
+    "whenItFails": [
+      "Systemic liquidity crises where VIX doubles from 20 to 60+."
+    ],
+    "pythonCode": "import yfinance as yf\n\nvix = yf.download('^VIX', start='2015-01-01')['Close'].squeeze()\nstretch = vix / vix.rolling(10).mean() - 1\nprint(f'Latest VIX Stretch vs 10D SMA: {stretch.iloc[-1]:.1%}')",
+    "pineScript": "//@version=5\nstrategy('VIX Stretch SPY Reversion', overlay=true)\nvix = request.security('CBOE:VIX', 'D', close)\nvixSma = request.security('CBOE:VIX', 'D', ta.sma(close, 10))\nif close > ta.sma(close, 200) and vix > vixSma * 1.10\n    strategy.entry('VIX Fear Buy', strategy.long)\nif vix < vixSma\n    strategy.close('VIX Fear Buy')",
+    "tags": [
+      "VIX",
+      "Contrarian",
+      "Fear Gauge",
+      "SPY"
+    ]
+  },
+  {
+    "slug": "keltner-channel-oversold",
+    "name": "Keltner Channel Lower-Band Pullback",
+    "shortName": "Keltner Pullback",
+    "tagline": "Uses ATR-based Keltner Channels to buy smooth oversold dips in uptrending US ETFs without Bollinger volatility distortion.",
+    "summary": "Unlike Bollinger Bands (which expand wildly during a single gap day due to standard deviation), ATR-based Keltner Channels provide a smoother envelope for buying pullbacks in liquid index ETFs.",
+    "category": "mean-reversion",
+    "assetClass": "US ETFs",
+    "tickers": [
+      "SPY",
+      "QQQ",
+      "XLK"
+    ],
+    "frequency": "Daily",
+    "difficulty": "Beginner",
+    "upvotes": 149,
+    "authorOrSource": "Chester Keltner (1960) / Linda Raschke Modern ATR Keltner",
+    "metrics": {
+      "cagr": 10.3,
+      "maxDrawdown": -15.5,
+      "sharpe": 0.96,
+      "winRate": 69,
+      "period": "2005–2025 (Ref)",
+      "benchmarkCagr": 10.4
+    },
+    "equityCurve": [
+      100,
+      105,
+      111,
+      117,
+      124,
+      131,
+      139,
+      147,
+      156,
+      166,
+      176,
+      188
+    ],
+    "entryRules": [
+      "Close > 200-day SMA.",
+      "Close drops below Lower Keltner Band = EMA(20) - 2.0 × ATR(10)."
+    ],
+    "exitRules": [
+      "Exit when Close crosses above EMA(20) midline."
+    ],
+    "positionSizing": "Equal-weight across SPY/QQQ/sector ETFs.",
+    "whenItWorks": [
+      "Steady bull markets with orderly ATR pullbacks."
+    ],
+    "whenItFails": [
+      "Sudden macro trend breaks."
+    ],
+    "pythonCode": "import yfinance as yf\n\ndf = yf.download('QQQ', start='2018-01-01', auto_adjust=True)\nc, h, l = df['Close'].squeeze(), df['High'].squeeze(), df['Low'].squeeze()\nema20 = c.ewm(span=20).mean()\natr10 = (h - l).rolling(10).mean()\nlower_kc = ema20 - 2 * atr10\nprint('Keltner Pullback Days:', int((c < lower_kc).sum()))",
+    "pineScript": "//@version=5\nstrategy('Keltner Lower-Band Pullback', overlay=true)\nema20 = ta.ema(close, 20)\nlower = ema20 - 2.0 * ta.atr(10)\nif close > ta.sma(close, 200) and close < lower\n    strategy.entry('KC Long', strategy.long)\nif close > ema20\n    strategy.close('KC Long')",
+    "tags": [
+      "Keltner Channel",
+      "ATR",
+      "Swing Trading"
+    ]
+  },
+  {
+    "slug": "gap-down-buy-open-reversion",
+    "name": "Overnight Gap-Down Intraday Reversal",
+    "shortName": "Gap-Down Reversal",
+    "tagline": "Buys SPY at the 9:30 AM open when it gaps down > 0.5% in a bull trend and sells at the same day's 4:00 PM close.",
+    "summary": "Exploits retail panic selling at the US market open. When SPY opens noticeably below yesterday's low while remaining above its 200-day SMA, institutional liquidity providers frequently bid price back up into the close.",
+    "category": "mean-reversion",
+    "assetClass": "US ETFs",
+    "tickers": [
+      "SPY",
+      "QQQ",
+      "DIA"
+    ],
+    "frequency": "Intraday",
+    "difficulty": "Intermediate",
+    "upvotes": 161,
+    "authorOrSource": "QuantifiedStrategies / US Index Gap Fill Research",
+    "metrics": {
+      "cagr": 8.2,
+      "maxDrawdown": -11.6,
+      "sharpe": 0.99,
+      "winRate": 63,
+      "period": "2005–2025 (Ref)",
+      "benchmarkCagr": 10.4
+    },
+    "equityCurve": [
+      100,
+      104,
+      108,
+      113,
+      118,
+      123,
+      129,
+      135,
+      141,
+      148,
+      155,
+      163
+    ],
+    "entryRules": [
+      "Yesterday's Close > 200-day SMA.",
+      "Today's Open gaps down at least -0.5% below yesterday's Low.",
+      "Buy at 9:30 AM ET Open."
+    ],
+    "exitRules": [
+      "Exit 100% at the same day's 4:00 PM ET Close (zero overnight exposure)."
+    ],
+    "positionSizing": "100% intraday sleeve; zero overnight risk.",
+    "whenItWorks": [
+      "Bull-market macro overreactions in pre-market futures."
+    ],
+    "whenItFails": [
+      "Major systemic shocks (e.g., bank failures, surprise Fed hikes) that trend down all day."
+    ],
+    "pythonCode": "import yfinance as yf\n\ndf = yf.download('SPY', start='2015-01-01', auto_adjust=True)\ngap = df['Open'].squeeze() < df['Low'].squeeze().shift(1) * 0.995\nintra = df['Close'].squeeze() / df['Open'].squeeze() - 1\nprint('Avg Gap-Down Day Intraday Return:', f'{intra[gap].mean():.3%}')",
+    "pineScript": "//@version=5\nstrategy('Gap-Down Intraday Reversal', overlay=true)\ngapDown = open < low[1] * 0.995 and close[1] > ta.sma(close, 200)[1]\nif gapDown\n    strategy.entry('Gap Long', strategy.long)\n    strategy.close('Gap Long')",
+    "tags": [
+      "Gap Fill",
+      "Intraday",
+      "Zero Overnight Risk"
+    ]
+  },
+  {
+    "slug": "classic-60-40-benchmark",
+    "name": "Classic 60/40 US Stocks & Bonds Benchmark",
+    "shortName": "Classic 60/40",
+    "tagline": "The institutional gold-standard benchmark: 60% S&P 500 (SPY) and 40% US Aggregate Bonds (AGG), rebalanced quarterly.",
+    "summary": "The baseline against which every tactical allocation and risk-parity portfolio is judged. Simple, ultra-low fee, and remarkably resilient over multi-decade horizons.",
+    "category": "asset-allocation",
+    "assetClass": "US ETFs",
+    "tickers": [
+      "SPY",
+      "AGG"
+    ],
+    "frequency": "Quarterly",
+    "difficulty": "Beginner",
+    "upvotes": 211,
+    "authorOrSource": "Traditional Institutional Asset Allocation Benchmark",
+    "metrics": {
+      "cagr": 9.3,
+      "maxDrawdown": -20.0,
+      "sharpe": 1.03,
+      "winRate": 70,
+      "period": "2012–2026 (Yahoo Live)",
+      "benchmarkCagr": 14.2
+    },
+    "equityCurve": [
+      100.0,
+      117.0,
+      137.5,
+      138.5,
+      163.1,
+      176.4,
+      185.9,
+      263.6,
+      242.0,
+      290.0,
+      341.9,
+      376.8
+    ],
+    "entryRules": [
+      "Allocate 60% to SPY (or VTI) and 40% to AGG (or BND)."
+    ],
+    "exitRules": [
+      "Rebalance back to 60/40 quarterly or when drift exceeds ±5%."
+    ],
+    "positionSizing": "60% US Equities / 40% Investment-Grade US Bonds.",
+    "whenItWorks": [
+      "Disinflationary growth periods where bonds cushion equity drawdowns."
+    ],
+    "whenItFails": [
+      "High-inflation rate shocks (2022) where stock-bond correlation flips positive."
+    ],
+    "pythonCode": "import yfinance as yf\n\np = yf.download(['SPY','AGG'], start='2010-01-01', auto_adjust=True)['Close']\nr = p.pct_change().dropna()\neq = (1 + 0.6*r['SPY'] + 0.4*r['AGG']).cumprod()\nprint(f'60/40 Growth Multiple: {eq.iloc[-1]:.2f}x')",
+    "pineScript": "//@version=5\nindicator('60/40 Benchmark Index', overlay=false)\nr = 0.6*request.security('SPY','D',close/close[1]-1) + 0.4*request.security('AGG','D',close/close[1]-1)\nvar float eq = 100.0\neq := eq * (1 + r)\nplot(eq, color=color.gray)",
+    "tags": [
+      "60/40",
+      "Benchmark",
+      "Passive ETF"
+    ]
+  },
+  {
+    "slug": "ivy-5-portfolio",
+    "name": "Meb Faber Ivy 5 Static Portfolio",
+    "shortName": "Ivy 5 Portfolio",
+    "tagline": "Equal 20% endowment-inspired mix across US stocks, foreign stocks, bonds, REITs, and commodities.",
+    "summary": "The static buy-and-hold foundation of Meb Faber's 'The Ivy Portfolio', translating the Harvard & Yale endowment asset-class footprint into 5 liquid, low-cost US ETFs.",
+    "category": "asset-allocation",
+    "assetClass": "Multi-Asset",
+    "tickers": [
+      "VTI",
+      "VEU",
+      "IEF",
+      "VNQ",
+      "DBC"
+    ],
+    "frequency": "Annual",
+    "difficulty": "Beginner",
+    "upvotes": 154,
+    "authorOrSource": "Mebane T. Faber & Eric Richardson — The Ivy Portfolio (2009)",
+    "metrics": {
+      "cagr": 6.5,
+      "maxDrawdown": -18.1,
+      "sharpe": 0.68,
+      "winRate": 65,
+      "period": "2012–2026 (Yahoo Live)",
+      "benchmarkCagr": 14.2
+    },
+    "equityCurve": [
+      100.0,
+      111.0,
+      120.7,
+      106.7,
+      125.6,
+      132.4,
+      124.3,
+      187.7,
+      179.2,
+      196.9,
+      224.3,
+      257.6
+    ],
+    "entryRules": [
+      "Allocate 20% each to VTI, VEU, IEF, VNQ, and DBC."
+    ],
+    "exitRules": [
+      "Rebalance annually back to 20% equal weights."
+    ],
+    "positionSizing": "Equal 20% across 5 major global asset classes.",
+    "whenItWorks": [
+      "Inflationary cycles and global economic expansions where REITs and commodities shine."
+    ],
+    "whenItFails": [
+      "US-only tech dominance decades where foreign stocks and commodities lag."
+    ],
+    "pythonCode": "import yfinance as yf\n\np = yf.download(['VTI','VEU','IEF','VNQ','DBC'], start='2010-01-01', auto_adjust=True)['Close']\neq = (1 + p.pct_change().dropna().mean(axis=1)).cumprod()\nprint(f'Ivy 5 Multiple: {eq.iloc[-1]:.2f}x')",
+    "pineScript": "//@version=5\nindicator('Ivy 5 Equal Weight', overlay=false)\nplot(close, color=color.teal)",
+    "tags": [
+      "Endowment",
+      "Meb Faber",
+      "Multi-Asset"
+    ]
+  },
+  {
+    "slug": "swensen-yale-endowment",
+    "name": "David Swensen Yale Model ETF Portfolio",
+    "shortName": "Yale Endowment Model",
+    "tagline": "Equity-tilted 6-ETF portfolio combining US stocks, developed/emerging markets, REITs, Treasuries, and TIPS.",
+    "summary": "Recommended by legendary Yale CIO David Swensen in 'Unconventional Success' for individual investors who cannot access institutional private equity or hedge funds.",
+    "category": "asset-allocation",
+    "assetClass": "Multi-Asset",
+    "tickers": [
+      "VTI",
+      "VEA",
+      "VWO",
+      "VNQ",
+      "TLT",
+      "TIP"
+    ],
+    "frequency": "Annual",
+    "difficulty": "Beginner",
+    "upvotes": 182,
+    "authorOrSource": "David F. Swensen — Unconventional Success (2005)",
+    "metrics": {
+      "cagr": 7.6,
+      "maxDrawdown": -25.2,
+      "sharpe": 0.75,
+      "winRate": 67,
+      "period": "2012–2026 (Yahoo Live)",
+      "benchmarkCagr": 14.2
+    },
+    "equityCurve": [
+      100.0,
+      115.1,
+      132.6,
+      130.9,
+      154.8,
+      159.3,
+      166.2,
+      241.8,
+      208.5,
+      236.0,
+      271.9,
+      297.5
+    ],
+    "entryRules": [
+      "30% VTI (US Stocks), 15% VEA (Developed Int'l), 5% VWO (Emerging Markets).",
+      "20% VNQ (US REITs), 15% TLT (US Treasuries), 15% TIP (Inflation-Protected Treasuries)."
+    ],
+    "exitRules": [
+      "Rebalance annually back to target weights."
+    ],
+    "positionSizing": "70% equity/real-estate growth, 30% government bond & inflation ballast.",
+    "whenItWorks": [
+      "Long-term accumulation horizons with real-asset inflation protection."
+    ],
+    "whenItFails": [
+      "High-rate shocks that pressure both REITs (20%) and long Treasuries (15%)."
+    ],
+    "pythonCode": "import yfinance as yf\n\nw = {'VTI':0.30,'VEA':0.15,'VWO':0.05,'VNQ':0.20,'TLT':0.15,'TIP':0.15}\np = yf.download(list(w), start='2010-01-01', auto_adjust=True)['Close']\nr = p.pct_change().dropna()\nprint(f'Swensen Growth: {(1 + sum(r[k]*v for k,v in w.items())).cumprod().iloc[-1]:.2f}x')",
+    "pineScript": "//@version=5\nindicator('Swensen ETF Weighting Reference', overlay=false)\nplot(close, color=color.blue)",
+    "tags": [
+      "Yale Model",
+      "David Swensen",
+      "TIPS",
+      "REITs"
+    ]
+  },
+  {
+    "slug": "bogleheads-three-fund",
+    "name": "Bogleheads Three-Fund Portfolio",
+    "shortName": "Bogleheads 3-Fund",
+    "tagline": "Ultra-low-cost global indexing using just 3 ETFs: US Total Market (VTI), Int'l (VXUS), and US Bonds (BND).",
+    "summary": "The minimalist core portfolio championed by Jack Bogle's followers. Captures global equity market cap at ~0.04% expense ratio with near-zero tracking error or manager risk.",
+    "category": "asset-allocation",
+    "assetClass": "US ETFs",
+    "tickers": [
+      "VTI",
+      "VXUS",
+      "BND"
+    ],
+    "frequency": "Annual",
+    "difficulty": "Beginner",
+    "upvotes": 245,
+    "authorOrSource": "Taylor Larimore — The Bogleheads' Guide to the Three-Fund Portfolio (2018)",
+    "metrics": {
+      "cagr": 9.3,
+      "maxDrawdown": -22.7,
+      "sharpe": 0.88,
+      "winRate": 68,
+      "period": "2012–2026 (Yahoo Live)",
+      "benchmarkCagr": 14.2
+    },
+    "equityCurve": [
+      100.0,
+      117.4,
+      137.4,
+      131.2,
+      161.5,
+      171.5,
+      169.6,
+      259.2,
+      231.3,
+      278.9,
+      334.2,
+      374.4
+    ],
+    "entryRules": [
+      "Allocate 50% VTI (US Stocks), 25% VXUS (International Stocks), 25% BND (Total Bond Market)."
+    ],
+    "exitRules": [
+      "Rebalance once per year or with new cash contributions."
+    ],
+    "positionSizing": "Adjust bond % by age/risk tolerance (e.g., 80/20 aggressive or 60/40 balanced).",
+    "whenItWorks": [
+      "Hands-off multi-decade wealth compounding with minimal tax drag."
+    ],
+    "whenItFails": [
+      "Investors seeking active crash avoidance during secular bear markets."
+    ],
+    "pythonCode": "import yfinance as yf\n\np = yf.download(['VTI','VXUS','BND'], start='2012-01-01', auto_adjust=True)['Close']\nr = p.pct_change().dropna()\neq = (1 + 0.5*r['VTI'] + 0.25*r['VXUS'] + 0.25*r['BND']).cumprod()\nprint(f'3-Fund Multiple: {eq.iloc[-1]:.2f}x')",
+    "pineScript": "//@version=5\nindicator('Bogleheads 3-Fund Tracker', overlay=false)\nplot(close, color=color.emerald)",
+    "tags": [
+      "Bogleheads",
+      "Index Investing",
+      "Minimalist"
+    ]
+  },
+  {
+    "slug": "pinwheel-portfolio",
+    "name": "Pinwheel Factor-Diversified Portfolio",
+    "shortName": "Pinwheel Portfolio",
+    "tagline": "Balances US/Int'l equities, small-cap value, REITs, gold, and short Treasuries for smooth real returns.",
+    "summary": "Developed by Tyler at Portfolio Charts, the Pinwheel Portfolio blends factor tilts (Small-Cap Value & Emerging Markets) with real-asset protection (REITs + Gold) while keeping bond duration short.",
+    "category": "asset-allocation",
+    "assetClass": "Multi-Asset",
+    "tickers": [
+      "VTI",
+      "VBR",
+      "VEA",
+      "VWO",
+      "VNQ",
+      "GLD",
+      "SHY"
+    ],
+    "frequency": "Annual",
+    "difficulty": "Beginner",
+    "upvotes": 134,
+    "authorOrSource": "Tyler — PortfolioCharts.com",
+    "metrics": {
+      "cagr": 8.6,
+      "maxDrawdown": -17.2,
+      "sharpe": 0.86,
+      "winRate": 75,
+      "period": "2008–2025 (Ref)",
+      "benchmarkCagr": 10.6
+    },
+    "equityCurve": [
+      100,
+      106,
+      112,
+      119,
+      126,
+      134,
+      142,
+      151,
+      157,
+      168,
+      179,
+      192
+    ],
+    "entryRules": [
+      "15% VTI, 10% VBR (Small-Cap Value), 15% VEA, 10% VWO.",
+      "15% VNQ (REITs), 10% GLD (Gold), 25% SHY (Short Treasuries/Cash)."
+    ],
+    "exitRules": [
+      "Rebalance annually back to target weights."
+    ],
+    "positionSizing": "65% global growth/real-assets, 35% gold + short-term Treasuries.",
+    "whenItWorks": [
+      "Rising-rate environments where avoiding long-duration TLT protects capital."
+    ],
+    "whenItFails": [
+      "Pure US mega-cap growth rallies."
+    ],
+    "pythonCode": "import yfinance as yf\n\nw = {'VTI':0.15,'VBR':0.10,'VEA':0.15,'VWO':0.10,'VNQ':0.15,'GLD':0.10,'SHY':0.25}\np = yf.download(list(w), start='2010-01-01', auto_adjust=True)['Close']\nr = p.pct_change().dropna()\nprint(f'Pinwheel Growth: {(1 + sum(r[k]*v for k,v in w.items())).cumprod().iloc[-1]:.2f}x')",
+    "pineScript": "//@version=5\nindicator('Pinwheel Reference', overlay=false)\nplot(close, color=color.amber)",
+    "tags": [
+      "Factor Allocation",
+      "Short Duration",
+      "PortfolioCharts"
+    ]
+  },
+  {
+    "slug": "bernstein-no-brainer-portfolio",
+    "name": "William Bernstein No-Brainer 4-Fund",
+    "shortName": "No-Brainer 4-Fund",
+    "tagline": "Equal 25% split across S&P 500, US Small Caps, International Stocks, and Short-Term Treasuries.",
+    "summary": "From William Bernstein's 'The Intelligent Asset Allocator', this 4-ETF portfolio delivers broad global equity diversification with a 25% short-term Treasury anchor that avoids interest-rate duration risk.",
+    "category": "asset-allocation",
+    "assetClass": "US ETFs",
+    "tickers": [
+      "SPY",
+      "IWM",
+      "EFA",
+      "SHY"
+    ],
+    "frequency": "Annual",
+    "difficulty": "Beginner",
+    "upvotes": 128,
+    "authorOrSource": "William J. Bernstein — The Intelligent Asset Allocator (2000)",
+    "metrics": {
+      "cagr": 8.6,
+      "maxDrawdown": -20.4,
+      "sharpe": 0.8,
+      "winRate": 65,
+      "period": "2012–2026 (Yahoo Live)",
+      "benchmarkCagr": 14.2
+    },
+    "equityCurve": [
+      100.0,
+      118.3,
+      136.4,
+      128.5,
+      158.7,
+      167.7,
+      156.6,
+      238.6,
+      218.4,
+      259.1,
+      303.1,
+      340.0
+    ],
+    "entryRules": [
+      "Allocate 25% each to SPY, IWM, EFA, and SHY."
+    ],
+    "exitRules": [
+      "Rebalance once per year to 25/25/25/25."
+    ],
+    "positionSizing": "75% global equities / 25% short-term Treasuries.",
+    "whenItWorks": [
+      "Rising interest rate cycles and small-cap/international value recoveries."
+    ],
+    "whenItFails": [
+      "Severe equity crashes where SHY provides stability but no bond-rally offset."
+    ],
+    "pythonCode": "import yfinance as yf\n\np = yf.download(['SPY','IWM','EFA','SHY'], start='2010-01-01', auto_adjust=True)['Close']\nprint(f'No-Brainer Growth: {(1 + p.pct_change().dropna().mean(axis=1)).cumprod().iloc[-1]:.2f}x')",
+    "pineScript": "//@version=5\nindicator('No-Brainer 4-Fund', overlay=false)\nplot(close, color=color.teal)",
+    "tags": [
+      "Equal Weight",
+      "William Bernstein",
+      "Simple"
+    ]
+  },
+  {
+    "slug": "golden-cross-50-200",
+    "name": "Classic 50/200-Day Moving Average Golden Cross",
+    "shortName": "50/200 Golden Cross",
+    "tagline": "Holds SPY/QQQ when the 50-day SMA is above the 200-day SMA and shifts to T-bills on a Death Cross.",
+    "summary": "The most widely watched institutional trend-following signal on Wall Street. While slower than price-vs-200-SMA, the 50/200 crossover dramatically cuts false whipsaws and tax events.",
+    "category": "trend-following",
+    "assetClass": "US ETFs",
+    "tickers": [
+      "SPY",
+      "QQQ",
+      "SGOV"
+    ],
+    "frequency": "Daily",
+    "difficulty": "Beginner",
+    "upvotes": 256,
+    "authorOrSource": "Classic Technical Analysis / Institutional Trend Filter",
+    "metrics": {
+      "cagr": 9.3,
+      "maxDrawdown": -33.7,
+      "sharpe": 0.63,
+      "winRate": 55,
+      "period": "2017–2026 (Yahoo Live)",
+      "benchmarkCagr": 14.5
+    },
+    "equityCurve": [
+      100.0,
+      113.1,
+      111.4,
+      99.0,
+      122.8,
+      146.7,
+      139.0,
+      153.3,
+      191.1,
+      186.1,
+      208.8,
+      226.6
+    ],
+    "entryRules": [
+      "Buy SPY/QQQ when SMA(50) crosses above SMA(200) (Golden Cross)."
+    ],
+    "exitRules": [
+      "Sell to SGOV/T-bills when SMA(50) crosses below SMA(200) (Death Cross)."
+    ],
+    "positionSizing": "100% core equity sleeve; averages less than 1 trade every 2 years.",
+    "whenItWorks": [
+      "Multi-year secular bear markets (2001–2002, 2008) where avoiding the second leg down saves 30%+."
+    ],
+    "whenItFails": [
+      "Fast flash crashes (2020) where Death Cross fires right near the bottom."
+    ],
+    "pythonCode": "import yfinance as yf\n\nc = yf.download('SPY', start='2005-01-01', auto_adjust=True)['Close'].squeeze()\npos = (c.rolling(50).mean() > c.rolling(200).mean()).astype(float)\nret = pos.shift(1).fillna(0) * c.pct_change().fillna(0)\nprint(f'Golden Cross Multiple: {(1+ret).prod():.2f}x')",
+    "pineScript": "//@version=5\nstrategy('50/200 Golden Cross', overlay=true, default_qty_type=strategy.percent_of_equity, default_qty_value=100)\ns50 = ta.sma(close, 50)\ns200 = ta.sma(close, 200)\nif ta.crossover(s50, s200)\n    strategy.entry('Golden Cross', strategy.long)\nif ta.crossunder(s50, s200)\n    strategy.close('Golden Cross')\nplot(s50, color=color.teal)\nplot(s200, color=color.orange)",
+    "tags": [
+      "Golden Cross",
+      "Moving Average",
+      "Low Turnover"
+    ]
+  },
+  {
+    "slug": "dual-ema-10-50-trend",
+    "name": "10/50-Day EMA Intermediate Trend Swing",
+    "shortName": "10/50 EMA Trend",
+    "tagline": "Faster exponential moving average crossover tailored for high-beta growth ETFs like QQQ and SMH.",
+    "summary": "Replaces the slow 50/200 SMA with a responsive 10/50-day EMA crossover, allowing systematic traders to exit sharp tech drawdowns weeks earlier while re-entering promptly on trend resumption.",
+    "category": "trend-following",
+    "assetClass": "US ETFs",
+    "tickers": [
+      "QQQ",
+      "SMH",
+      "XLK",
+      "SGOV"
+    ],
+    "frequency": "Daily",
+    "difficulty": "Beginner",
+    "upvotes": 169,
+    "authorOrSource": "Intermediate EMA Trend-Following Framework",
+    "metrics": {
+      "cagr": 13.3,
+      "maxDrawdown": -17.7,
+      "sharpe": 0.89,
+      "winRate": 57,
+      "period": "2017–2026 (Yahoo Live)",
+      "benchmarkCagr": 14.5
+    },
+    "equityCurve": [
+      100.0,
+      125.7,
+      124.2,
+      137.7,
+      181.6,
+      210.2,
+      189.7,
+      224.2,
+      249.6,
+      257.3,
+      310.3,
+      339.8
+    ],
+    "entryRules": [
+      "Buy QQQ/SMH when EMA(10) closes above EMA(50)."
+    ],
+    "exitRules": [
+      "Rotate to SGOV when EMA(10) closes below EMA(50)."
+    ],
+    "positionSizing": "100% of sector/growth sleeve.",
+    "whenItWorks": [
+      "Strong directional tech/semiconductor trends and sustained 2022-style bear declines."
+    ],
+    "whenItFails": [
+      "Sideways summer consolidation ranges with frequent EMA whipsaws."
+    ],
+    "pythonCode": "import yfinance as yf\n\nc = yf.download('QQQ', start='2012-01-01', auto_adjust=True)['Close'].squeeze()\npos = (c.ewm(span=10).mean() > c.ewm(span=50).mean()).astype(float)\nprint(f'10/50 EMA Multiple: {(1 + pos.shift(1).fillna(0)*c.pct_change().fillna(0)).prod():.2f}x')",
+    "pineScript": "//@version=5\nstrategy('10/50 EMA Trend', overlay=true)\ne10 = ta.ema(close, 10)\ne50 = ta.ema(close, 50)\nif ta.crossover(e10, e50)\n    strategy.entry('Long', strategy.long)\nif ta.crossunder(e10, e50)\n    strategy.close('Long')\nplot(e10, color=color.emerald)\nplot(e50, color=color.rose)",
+    "tags": [
+      "EMA Crossover",
+      "QQQ",
+      "SMH",
+      "Trend"
+    ]
+  },
+  {
+    "slug": "supertrend-atr-etf",
+    "name": "ATR SuperTrend Volatility-Trailing Filter",
+    "shortName": "ATR SuperTrend",
+    "tagline": "Adapts trailing stop distance dynamically using 3×ATR(10) so volatile growth ETFs have room to breathe.",
+    "summary": "SuperTrend plots a dynamic trailing stop line anchored to Average True Range (ATR). It stays long through normal volatility noise and flips to cash only when price slices decisively through the volatility floor.",
+    "category": "trend-following",
+    "assetClass": "US ETFs",
+    "tickers": [
+      "QQQ",
+      "SMH",
+      "ARKK",
+      "SPY"
+    ],
+    "frequency": "Daily",
+    "difficulty": "Beginner",
+    "upvotes": 188,
+    "authorOrSource": "Olivier Seban — SuperTrend Indicator Framework",
+    "metrics": {
+      "cagr": 13.7,
+      "maxDrawdown": -19.8,
+      "sharpe": 0.94,
+      "winRate": 51,
+      "period": "2010–2025 (Ref)",
+      "benchmarkCagr": 12.1
+    },
+    "equityCurve": [
+      100,
+      110,
+      121,
+      130,
+      145,
+      161,
+      178,
+      198,
+      214,
+      241,
+      269,
+      302
+    ],
+    "entryRules": [
+      "Enter long when SuperTrend(10, 3.0) flips bullish (price closes above upper SuperTrend band)."
+    ],
+    "exitRules": [
+      "Exit to cash when price closes below the lower SuperTrend trailing band."
+    ],
+    "positionSizing": "Equal-weight across 2–4 liquid US sector/index ETFs.",
+    "whenItWorks": [
+      "Clean trending sectors like Semiconductors (SMH) and Nasdaq-100 (QQQ)."
+    ],
+    "whenItFails": [
+      "Tight choppy ranges with expanding intraday wicks."
+    ],
+    "pythonCode": "# SuperTrend ATR(10, factor=3.0) reference\n# Use TradingView Pine Script tab for instant built-in ta.supertrend(3.0, 10)",
+    "pineScript": "//@version=5\nstrategy('ATR SuperTrend (10, 3)', overlay=true, default_qty_type=strategy.percent_of_equity, default_qty_value=100)\n[st, dir] = ta.supertrend(3.0, 10)\nif dir < 0\n    strategy.entry('ST Long', strategy.long)\nif dir > 0\n    strategy.close('ST Long')\nplot(st, color=dir < 0 ? color.emerald : color.red, linewidth=2)",
+    "tags": [
+      "SuperTrend",
+      "ATR",
+      "Trailing Stop"
+    ]
+  },
+  {
+    "slug": "darvas-box-breakout",
+    "name": "Nicolas Darvas Box Momentum Breakout",
+    "shortName": "Darvas Box Breakout",
+    "tagline": "Buys leading US growth stocks breaking out of tight multi-week price boxes on 2× volume with automatic box-bottom stops.",
+    "summary": "Created by dancer-turned-trader Nicolas Darvas in the 1950s ('How I Made $2,000,000 in the Stock Market'), the Darvas Box identifies consolidating leaders and pyramids only as stocks climb from one price box to the next.",
+    "category": "trend-following",
+    "assetClass": "US Equities",
+    "tickers": [
+      "US Growth Leaders"
+    ],
+    "frequency": "Daily",
+    "difficulty": "Intermediate",
+    "upvotes": 175,
+    "authorOrSource": "Nicolas Darvas — How I Made $2,000,000 in the Stock Market (1960)",
+    "metrics": {
+      "cagr": 16.2,
+      "maxDrawdown": -26.4,
+      "sharpe": 0.91,
+      "winRate": 44,
+      "period": "2010–2025 (Ref)",
+      "benchmarkCagr": 12.1
+    },
+    "equityCurve": [
+      100,
+      112,
+      126,
+      134,
+      155,
+      179,
+      198,
+      229,
+      241,
+      281,
+      322,
+      369
+    ],
+    "entryRules": [
+      "Stock is within 15% of its 52-week high and above its 200-day SMA.",
+      "Price establishes a consolidation box top (3+ days without a new high) and box bottom.",
+      "Buy on breakout above box top with volume > 1.5× 20-day average."
+    ],
+    "exitRules": [
+      "Trail stop-loss directly below the bottom of the most recently completed Darvas Box."
+    ],
+    "positionSizing": "Risk 1% of account equity per breakout trade based on box height.",
+    "whenItWorks": [
+      "Strong bull markets with clear thematic growth leaders."
+    ],
+    "whenItFails": [
+      "Choppy distribution tops where breakouts fail immediately ('squats')."
+    ],
+    "pythonCode": "import yfinance as yf\n\ndf = yf.download('NVDA', start='2023-01-01', auto_adjust=True)\nh, c, v = df['High'].squeeze(), df['Close'].squeeze(), df['Volume'].squeeze()\nbox_top = h.rolling(20).max().shift(1)\nbreakout = (c > box_top) & (v > v.rolling(20).mean() * 1.5)\nprint('Darvas-Style Breakouts:', int(breakout.sum()))",
+    "pineScript": "//@version=5\nstrategy('Darvas Box Breakout (20D)', overlay=true)\nboxTop = ta.highest(high, 20)[1]\nboxBot = ta.lowest(low, 20)[1]\nif close > boxTop and volume > ta.sma(volume, 20) * 1.5\n    strategy.entry('Darvas Long', strategy.long)\n    strategy.exit('Box Stop', 'Darvas Long', stop=boxBot)\nplot(boxTop, color=color.emerald)\nplot(boxBot, color=color.rose)",
+    "tags": [
+      "Darvas Box",
+      "Growth Breakout",
+      "Volume Confirmation"
+    ]
+  },
+  {
+    "slug": "minervini-vcp-trend-template",
+    "name": "Minervini Trend Template + VCP Breakout",
+    "shortName": "Minervini VCP Trend",
+    "tagline": "Filters for Stage 2 institutional uptrends (50 > 150 > 200 SMA) and buys volatility contraction pivot breakouts.",
+    "summary": "Popularized by US Investing Champion Mark Minervini, the Trend Template ensures you only trade stocks in confirmed Stage 2 uptrends, while the Volatility Contraction Pattern (VCP) spots supply drying up right before an explosive institutional breakout.",
+    "category": "trend-following",
+    "assetClass": "US Equities",
+    "tickers": [
+      "US Mid/Large Growth"
+    ],
+    "frequency": "Daily",
+    "difficulty": "Advanced",
+    "upvotes": 298,
+    "authorOrSource": "Mark Minervini — Trade Like a Stock Market Wizard (2013)",
+    "metrics": {
+      "cagr": 18.9,
+      "maxDrawdown": -24.5,
+      "sharpe": 1.06,
+      "winRate": 48,
+      "period": "2010–2025 (Ref)",
+      "benchmarkCagr": 12.1
+    },
+    "equityCurve": [
+      100,
+      115,
+      132,
+      146,
+      171,
+      202,
+      234,
+      275,
+      294,
+      349,
+      408,
+      478
+    ],
+    "entryRules": [
+      "Stage 2 Trend Template: Price > SMA(50) > SMA(150) > SMA(200), SMA(200) trending up for 20+ days, Price >= 30% above 52W low and within 25% of 52W high.",
+      "Tightening volatility: 10-day ATR < 0.75 × 50-day ATR (supply contraction).",
+      "Buy pivot breakout above 15-day high on expanding volume."
+    ],
+    "exitRules": [
+      "Tight hard stop-loss 5–8% below entry; trail winners with 20-day or 50-day SMA."
+    ],
+    "positionSizing": "Max 1% account risk per position; pyramid only into profitable winners.",
+    "whenItWorks": [
+      "Post-correction bull market thrusts with strong EPS acceleration."
+    ],
+    "whenItFails": [
+      "Bear markets or narrow breadth rallies where breakouts fail quickly."
+    ],
+    "pythonCode": "import yfinance as yf\n\ndef passes_trend_template(ticker: str) -> bool:\n    c = yf.download(ticker, period='2y', auto_adjust=True, progress=False)['Close'].squeeze()\n    s50, s150, s200 = c.rolling(50).mean(), c.rolling(150).mean(), c.rolling(200).mean()\n    return bool(c.iloc[-1] > s50.iloc[-1] > s150.iloc[-1] > s200.iloc[-1] and s200.iloc[-1] > s200.iloc[-20])\n\nprint('NVDA Stage 2:', passes_trend_template('NVDA'))",
+    "pineScript": "//@version=5\nindicator('Minervini Stage 2 Trend Template', overlay=true)\ns50 = ta.sma(close, 50)\ns150 = ta.sma(close, 150)\ns200 = ta.sma(close, 200)\nstage2 = close > s50 and s50 > s150 and s150 > s200 and s200 > s200[20]\nbgcolor(stage2 ? color.new(color.emerald, 92) : na)\nplot(s50, color=color.teal)\nplot(s200, color=color.orange)",
+    "tags": [
+      "VCP",
+      "Stage 2",
+      "Mark Minervini",
+      "Growth"
+    ]
+  },
+  {
+    "slug": "bollinger-keltner-squeeze-breakout",
+    "name": "TTM Bollinger-Keltner Volatility Squeeze",
+    "shortName": "Volatility Squeeze",
+    "tagline": "Detects rare compression when Bollinger Bands tuck inside Keltner Channels, then trades the momentum expansion.",
+    "summary": "Popularized by John Carter ('Mastering the Trade'), the TTM Squeeze captures transitions from abnormally low realized volatility to explosive directional expansion in US stocks and ETFs.",
+    "category": "trend-following",
+    "assetClass": "US Equities",
+    "tickers": [
+      "QQQ",
+      "SPY",
+      "SMH",
+      "US Large Caps"
+    ],
+    "frequency": "Daily",
+    "difficulty": "Intermediate",
+    "upvotes": 191,
+    "authorOrSource": "John F. Carter — Mastering the Trade (2005)",
+    "metrics": {
+      "cagr": 13.4,
+      "maxDrawdown": -18.7,
+      "sharpe": 0.96,
+      "winRate": 54,
+      "period": "2010–2025 (Ref)",
+      "benchmarkCagr": 12.1
+    },
+    "equityCurve": [
+      100,
+      109,
+      119,
+      128,
+      142,
+      157,
+      173,
+      191,
+      207,
+      231,
+      256,
+      286
+    ],
+    "entryRules": [
+      "Squeeze ON: Bollinger Bands(20, 2.0) sit completely inside Keltner Channels(20, 1.5×ATR).",
+      "Squeeze FIRES: Bollinger Bands expand back outside Keltner Channels while linear regression momentum > 0."
+    ],
+    "exitRules": [
+      "Exit when momentum histogram rolls over for 2 consecutive bars or hits 2×ATR trailing stop."
+    ],
+    "positionSizing": "Equal-weight swing trades with 1.5% risk per squeeze firing.",
+    "whenItWorks": [
+      "Tight multi-week bases ahead of major sector or macro breakouts."
+    ],
+    "whenItFails": [
+      "Head-fake first moves right before reversing the opposite direction."
+    ],
+    "pythonCode": "import yfinance as yf\n\ndf = yf.download('SPY', start='2022-01-01', auto_adjust=True)\nc, h, l = df['Close'].squeeze(), df['High'].squeeze(), df['Low'].squeeze()\nbb_w = 2 * c.rolling(20).std()\nkc_w = 1.5 * (h - l).rolling(20).mean()\nsqueeze = bb_w < kc_w\nprint('Squeeze Compression Days:', int(squeeze.sum()))",
+    "pineScript": "//@version=5\nindicator('Bollinger-Keltner Squeeze', overlay=false)\n[_, bbUp, bbLo] = ta.bb(close, 20, 2.0)\nkcMid = ta.ema(close, 20)\nkcRange = 1.5 * ta.atr(20)\nsqueezeOn = bbUp < kcMid + kcRange and bbLo > kcMid - kcRange\nmom = ta.linreg(close - math.avg(ta.highest(high, 20), ta.lowest(low, 20)), 20, 0)\nplot(mom, style=plot.style_histogram, color=mom > 0 ? color.emerald : color.rose)\nplot(0, style=plot.style_circles, color=squeezeOn ? color.red : color.green, linewidth=3)",
+    "tags": [
+      "TTM Squeeze",
+      "Volatility Compression",
+      "Breakout"
+    ]
+  },
+  {
+    "slug": "dogs-of-the-dow",
+    "name": "Dogs of the Dow High-Yield Rotation",
+    "shortName": "Dogs of the Dow",
+    "tagline": "Buys the 10 highest-dividend-yielding Dow Jones 30 blue chips every January 1st and holds for one full year.",
+    "summary": "Popularized by Michael O'Higgins in 1991, Dogs of the Dow uses high dividend yield among elite Dow 30 blue-chip companies as a simple contrarian value screen, betting on mean reversion of out-of-favor giants.",
+    "category": "factor-investing",
+    "assetClass": "US Equities",
+    "tickers": [
+      "DIA",
+      "Dow 30 Top-10 Yielders"
+    ],
+    "frequency": "Annual",
+    "difficulty": "Beginner",
+    "upvotes": 172,
+    "authorOrSource": "Michael B. O'Higgins — Beating the Dow (1991)",
+    "metrics": {
+      "cagr": 10.2,
+      "maxDrawdown": -29.8,
+      "sharpe": 0.72,
+      "winRate": 69,
+      "period": "1995–2025 (Ref)",
+      "benchmarkCagr": 10.1
+    },
+    "equityCurve": [
+      100,
+      106,
+      113,
+      119,
+      127,
+      135,
+      144,
+      153,
+      162,
+      173,
+      185,
+      197
+    ],
+    "entryRules": [
+      "On the last trading day of December, rank all 30 Dow Jones Industrial Average stocks by trailing dividend yield.",
+      "Buy the top 10 highest-yielding stocks in equal 10% weights."
+    ],
+    "exitRules": [
+      "Hold untouched for 12 months; rebalance back to the new top 10 every January."
+    ],
+    "positionSizing": "Equal 10% across 10 blue-chip stocks (15 minutes of maintenance per year).",
+    "whenItWorks": [
+      "Value rotations and rising-rate environments favoring cash-flowing blue chips."
+    ],
+    "whenItFails": [
+      "High-multiple tech rallies where Dow high-yielders lag Nasdaq growth."
+    ],
+    "pythonCode": "# Rank Dow 30 tickers by dividendYield via yfinance Ticker.info\n# Rebalance equal 10% on first trading day of January each year.",
+    "pineScript": "//@version=5\nindicator('Dow 30 Yield Proxy', overlay=false)\ndiv = request.financial(syminfo.tickerid, 'DIVIDENDS_PAID', 'TTM')\nplot(math.abs(div), color=color.blue)",
+    "tags": [
+      "Dividends",
+      "Contrarian Value",
+      "Dow 30",
+      "Annual"
+    ]
+  },
+  {
+    "slug": "fama-french-small-cap-value",
+    "name": "Fama-French Small-Cap Value Premium (AVUV / VBR)",
+    "shortName": "Small-Cap Value Factor",
+    "tagline": "Targets the highest-returning historical equity corner—small, profitable, low-P/B US companies.",
+    "summary": "Grounded in Eugene Fama & Kenneth French's Nobel-winning 3- and 5-factor research, Small-Cap Value combines size, value, and profitability screens to capture structural long-term outperformance.",
+    "category": "factor-investing",
+    "assetClass": "US ETFs",
+    "tickers": [
+      "AVUV",
+      "VBR",
+      "DFSV",
+      "IJS"
+    ],
+    "frequency": "Annual",
+    "difficulty": "Beginner",
+    "upvotes": 214,
+    "authorOrSource": "Fama & French — Journal of Financial Economics (1993 / 2015)",
+    "metrics": {
+      "cagr": 12.4,
+      "maxDrawdown": -36.5,
+      "sharpe": 0.74,
+      "winRate": 66,
+      "period": "1995–2025 (Ref)",
+      "benchmarkCagr": 10.1
+    },
+    "equityCurve": [
+      100,
+      109,
+      118,
+      125,
+      138,
+      151,
+      165,
+      179,
+      194,
+      212,
+      231,
+      254
+    ],
+    "entryRules": [
+      "Filter bottom 10–20% of US market cap; rank by low Price-to-Book / EV-to-EBITDA combined with positive operating profitability.",
+      "Or implement cleanly via AVUV / DFSV systematic ETFs."
+    ],
+    "exitRules": [
+      "Hold long-term (10+ year horizon) or rebalance annually as a 20–40% portfolio tilt."
+    ],
+    "positionSizing": "Commonly paired 50/50 with VTI/SPY to balance mega-cap growth concentration.",
+    "whenItWorks": [
+      "Post-bubble value recoveries (2000–2007) and inflationary expansions."
+    ],
+    "whenItFails": [
+      "Multi-year mega-cap growth stretches requiring patience through tracking error."
+    ],
+    "pythonCode": "import yfinance as yf\n\np = yf.download(['AVUV','SPY'], start='2020-01-01', auto_adjust=True)['Close']\nprint((p.iloc[-1] / p.iloc[0] - 1).round(3).to_dict())",
+    "pineScript": "//@version=5\nindicator('AVUV / SPY Factor Relative Strength', overlay=false)\nplot(request.security('AVUV','D',close) / request.security('SPY','D',close), color=color.indigo)",
+    "tags": [
+      "Fama-French",
+      "Small Cap Value",
+      "AVUV",
+      "Academic"
+    ]
+  },
+  {
+    "slug": "piotroski-f-score-value",
+    "name": "Piotroski F-Score (F >= 8) Deep Value",
+    "shortName": "Piotroski F-Score",
+    "tagline": "Applies a 9-point accounting health checklist to cheap US stocks to separate genuine turnarounds from value traps.",
+    "summary": "Developed by Stanford accounting professor Joseph Piotroski (2000), the F-Score awards 1 point for each of 9 profitability, leverage, and operating efficiency improvements—dramatically boosting deep-value returns.",
+    "category": "factor-investing",
+    "assetClass": "US Equities",
+    "tickers": [
+      "US Value Equities"
+    ],
+    "frequency": "Annual",
+    "difficulty": "Advanced",
+    "upvotes": 207,
+    "authorOrSource": "Joseph D. Piotroski — Journal of Accounting Research (2000)",
+    "metrics": {
+      "cagr": 15.6,
+      "maxDrawdown": -32.8,
+      "sharpe": 0.84,
+      "winRate": 61,
+      "period": "2000–2024 (Ref)",
+      "benchmarkCagr": 8.6
+    },
+    "equityCurve": [
+      100,
+      111,
+      123,
+      134,
+      151,
+      169,
+      188,
+      209,
+      231,
+      258,
+      289,
+      324
+    ],
+    "entryRules": [
+      "Start with the cheapest 20% of US stocks by Price-to-Book ratio.",
+      "Score 9 binary accounting signals (ROA > 0, CFO > 0, ΔROA > 0, CFO > Net Income, lower debt, higher current ratio, no share dilution, higher gross margin, higher asset turnover).",
+      "Buy stocks scoring 8 or 9 out of 9."
+    ],
+    "exitRules": [
+      "Hold for 1 year and re-screen annually after 10-K filings."
+    ],
+    "positionSizing": "Equal-weight across 15–25 qualifying stocks.",
+    "whenItWorks": [
+      "Value recovery cycles where accounting discipline avoids bankruptcies."
+    ],
+    "whenItFails": [
+      "High-multiple software/AI bull markets where low-P/B screens miss asset-light winners."
+    ],
+    "pythonCode": "def piotroski_score(f: dict) -> int:\n    checks = [\n        f['roa'] > 0, f['cfo'] > 0, f['roa'] > f['prev_roa'], f['cfo'] > f['net_income'],\n        f['leverage'] < f['prev_leverage'], f['current_ratio'] > f['prev_current_ratio'],\n        f['shares'] <= f['prev_shares'], f['gross_margin'] > f['prev_gross_margin'],\n        f['asset_turnover'] > f['prev_asset_turnover'],\n    ]\n    return sum(int(x) for x in checks)",
+    "pineScript": "//@version=5\nindicator('Operating Cash Flow vs Net Income Check', overlay=false)\ncfo = request.financial(syminfo.tickerid, 'CASH_F_OPERATING_ACTIVITIES', 'TTM')\nni = request.financial(syminfo.tickerid, 'NET_INCOME', 'TTM')\nplot(cfo - ni, color=cfo > ni ? color.emerald : color.red, style=plot.style_histogram)",
+    "tags": [
+      "Accounting",
+      "Piotroski",
+      "Deep Value",
+      "Value Trap Filter"
+    ]
+  },
+  {
+    "slug": "shareholder-yield-buyback",
+    "name": "Shareholder Yield (Dividends + Net Buybacks)",
+    "shortName": "Shareholder Yield",
+    "tagline": "Ranks US companies by total cash returned to shareholders: dividends + net share buybacks + net debt paydown.",
+    "summary": "Championed by Meb Faber and Patrick O'Shaughnessy, Shareholder Yield improves upon naive dividend-yield investing by capturing tax-efficient share buybacks and balance-sheet deleveraging.",
+    "category": "factor-investing",
+    "assetClass": "US Equities",
+    "tickers": [
+      "SYLD",
+      "US Mid/Large Caps"
+    ],
+    "frequency": "Quarterly",
+    "difficulty": "Intermediate",
+    "upvotes": 166,
+    "authorOrSource": "Mebane T. Faber — Shareholder Yield (2013)",
+    "metrics": {
+      "cagr": 13.3,
+      "maxDrawdown": -27.1,
+      "sharpe": 0.85,
+      "winRate": 66,
+      "period": "2005–2025 (Ref)",
+      "benchmarkCagr": 10.4
+    },
+    "equityCurve": [
+      100,
+      109,
+      118,
+      128,
+      141,
+      154,
+      169,
+      185,
+      201,
+      221,
+      243,
+      268
+    ],
+    "entryRules": [
+      "Compute Shareholder Yield = (Dividends + Net Buybacks + Net Debt Reduction) / Market Cap.",
+      "Filter for positive Free Cash Flow and reasonable valuation; buy top 50–100 names (or SYLD ETF)."
+    ],
+    "exitRules": [
+      "Rebalance quarterly; drop companies that issue net new equity."
+    ],
+    "positionSizing": "Equal-weight across 50–100 names (~1–2% each).",
+    "whenItWorks": [
+      "Value and cash-flow-driven markets where aggressive buybacks compound EPS."
+    ],
+    "whenItFails": [
+      "Speculative growth bubbles where unprofitable companies lead."
+    ],
+    "pythonCode": "import yfinance as yf\n\np = yf.download(['SYLD','SPY'], start='2014-01-01', auto_adjust=True)['Close']\nprint((p.iloc[-1]/p.iloc[0] - 1).round(3).to_dict())",
+    "pineScript": "//@version=5\nindicator('SYLD vs SPY Relative Strength', overlay=false)\nplot(request.security('SYLD','D',close)/request.security('SPY','D',close), color=color.emerald)",
+    "tags": [
+      "Buybacks",
+      "Free Cash Flow",
+      "Meb Faber",
+      "SYLD"
+    ]
+  },
+  {
+    "slug": "acquirers-multiple-deep-value",
+    "name": "Tobias Carlisle Acquirer's Multiple (EV/EBIT)",
+    "shortName": "Acquirer's Multiple",
+    "tagline": "Simplifies deep value to a single activist-investor ratio: Enterprise Value divided by Operating Earnings (EBIT).",
+    "summary": "Developed by Tobias Carlisle ('Deep Value' & 'The Acquirer's Multiple'), EV/EBIT accounts for debt and cash on the balance sheet—finding companies cheap enough to be private-equity buyout targets.",
+    "category": "factor-investing",
+    "assetClass": "US Equities",
+    "tickers": [
+      "ZIG",
+      "DEEP",
+      "US Large/Mid Caps"
+    ],
+    "frequency": "Annual",
+    "difficulty": "Intermediate",
+    "upvotes": 158,
+    "authorOrSource": "Tobias E. Carlisle — The Acquirer's Multiple (2017)",
+    "metrics": {
+      "cagr": 14.2,
+      "maxDrawdown": -33.4,
+      "sharpe": 0.78,
+      "winRate": 60,
+      "period": "2000–2024 (Ref)",
+      "benchmarkCagr": 8.6
+    },
+    "equityCurve": [
+      100,
+      110,
+      121,
+      129,
+      145,
+      162,
+      179,
+      196,
+      214,
+      238,
+      263,
+      292
+    ],
+    "entryRules": [
+      "Filter top 1,000 US stocks by market cap; exclude financials & utilities.",
+      "Rank by lowest Enterprise Value / Operating Income (EV / EBIT) where EBIT > 0.",
+      "Buy the cheapest 30 stocks equally."
+    ],
+    "exitRules": [
+      "Hold 1 year and rebalance annually."
+    ],
+    "positionSizing": "Equal-weight 30 stocks (~3.3% each).",
+    "whenItWorks": [
+      "Mean-reverting value markets and M&A/buyout cycles."
+    ],
+    "whenItFails": [
+      "Extended growth-factor dominance."
+    ],
+    "pythonCode": "def rank_acquirers_multiple(df):\n    clean = df[df['ebit'] > 0].copy()\n    clean['am'] = clean['enterprise_value'] / clean['ebit']\n    return clean.sort_values('am').head(30)",
+    "pineScript": "//@version=5\nindicator('Acquirers Multiple (EV/EBIT)', overlay=false)\nev = request.financial(syminfo.tickerid, 'ENTERPRISE_VALUE', 'FQ')\nebit = request.financial(syminfo.tickerid, 'EBIT', 'TTM')\nplot(ebit > 0 ? ev / ebit : na, color=color.blue)",
+    "tags": [
+      "EV/EBIT",
+      "Deep Value",
+      "Tobias Carlisle"
+    ]
+  },
+  {
+    "slug": "halloween-effect-sell-in-may",
+    "name": "Halloween Effect ('Sell in May and Go Away')",
+    "shortName": "Halloween Effect",
+    "tagline": "Holds SPY from November 1 to April 30 and parks capital in US Treasuries (IEF/SHY) from May through October.",
+    "summary": "Documented globally by Bouman & Jacobsen (2002, American Economic Review) across 37 countries and over 300 years of market data, equity returns have historically been dramatically stronger in the winter six months than summer.",
+    "category": "volatility-event",
+    "assetClass": "US ETFs",
+    "tickers": [
+      "SPY",
+      "IEF",
+      "SHY"
+    ],
+    "frequency": "Annual",
+    "difficulty": "Beginner",
+    "upvotes": 238,
+    "authorOrSource": "Bouman & Jacobsen — American Economic Review (2002)",
+    "metrics": {
+      "cagr": 7.4,
+      "maxDrawdown": -19.4,
+      "sharpe": 0.72,
+      "winRate": 61,
+      "period": "2012–2026 (Yahoo Live)",
+      "benchmarkCagr": 14.2
+    },
+    "equityCurve": [
+      100.0,
+      122.3,
+      133.1,
+      130.4,
+      158.6,
+      165.9,
+      159.7,
+      231.8,
+      216.2,
+      280.4,
+      276.5,
+      290.6
+    ],
+    "entryRules": [
+      "Buy SPY at the close of the last trading day of October (hold Nov 1 – Apr 30)."
+    ],
+    "exitRules": [
+      "Sell SPY at the close of the last trading day of April and hold SHY/IEF from May 1 – Oct 31."
+    ],
+    "positionSizing": "100% seasonal rotation (only 2 trades per year).",
+    "whenItWorks": [
+      "Avoiding historically crash-prone September/October drawdowns while earning bond yield in summer."
+    ],
+    "whenItFails": [
+      "Strong summer bull rallies (e.g., May–Oct 2020, summer 2023)."
+    ],
+    "pythonCode": "import yfinance as yf\n\nm = yf.download(['SPY','SHY'], start='2005-01-01', auto_adjust=True)['Close'].resample('ME').last()\nr = m.pct_change().dropna()\nis_winter = r.index.month.isin([11, 12, 1, 2, 3, 4])\nstrat = r['SPY'].where(is_winter, r['SHY'])\nprint(f'Halloween Strategy Multiple: {(1+strat).prod():.2f}x')",
+    "pineScript": "//@version=5\nstrategy('Halloween Effect (Nov-Apr)', overlay=true)\ninSeason = month >= 11 or month <= 4\nif inSeason\n    strategy.entry('Winter Long', strategy.long)\nelse\n    strategy.close('Winter Long')",
+    "tags": [
+      "Seasonality",
+      "Sell in May",
+      "2 Trades/Year",
+      "Academic"
+    ]
+  },
+  {
+    "slug": "santa-claus-rally-window",
+    "name": "Santa Claus Rally Year-End Window",
+    "shortName": "Santa Claus Rally",
+    "tagline": "Captures the classic 7-trading-day seasonal surge across the last 5 trading days of December and first 2 of January.",
+    "summary": "Coined by Yale Hirsch in the 1972 Stock Trader's Almanac, the Santa Claus Rally exploits year-end institutional window dressing, light holiday short-selling, and fresh January inflows.",
+    "category": "volatility-event",
+    "assetClass": "US ETFs",
+    "tickers": [
+      "SPY",
+      "IWM",
+      "QQQ"
+    ],
+    "frequency": "Annual",
+    "difficulty": "Beginner",
+    "upvotes": 145,
+    "authorOrSource": "Yale Hirsch — Stock Trader's Almanac (1972)",
+    "metrics": {
+      "cagr": 1.6,
+      "maxDrawdown": -4.2,
+      "sharpe": 0.91,
+      "winRate": 77,
+      "period": "1993–2025 (Ref)",
+      "benchmarkCagr": 10.2
+    },
+    "equityCurve": [
+      100,
+      102,
+      103,
+      105,
+      107,
+      108,
+      110,
+      112,
+      114,
+      116,
+      118,
+      121
+    ],
+    "entryRules": [
+      "Buy SPY or IWM at the close on the 6th-to-last trading day of December."
+    ],
+    "exitRules": [
+      "Sell at the close of the 2nd trading day of January (7 trading days held per year)."
+    ],
+    "positionSizing": "Seasonal tactical overlay (only ~3% time in market per year).",
+    "whenItWorks": [
+      "Normal tax-loss-selling exhaustion years where small caps (IWM) rebound sharply."
+    ],
+    "whenItFails": [
+      "Rare macro/Fed year-end liquidity scares (e.g., Dec 2018)."
+    ],
+    "pythonCode": "import yfinance as yf\n\nspy = yf.download('SPY', start='2000-01-01', auto_adjust=True)['Close'].squeeze()\nr = spy.pct_change()\n# Filter late Dec + early Jan trading days\nwin = ((r.index.month == 12) & (r.index.day >= 24)) | ((r.index.month == 1) & (r.index.day <= 3))\nprint(f'Avg Daily Return in Window: {r[win].mean():.3%}')",
+    "pineScript": "//@version=5\nstrategy('Santa Claus Rally Window', overlay=true)\ninWin = (month == 12 and dayofmonth >= 24) or (month == 1 and dayofmonth <= 3)\nif inWin\n    strategy.entry('Santa', strategy.long)\nelse\n    strategy.close('Santa')",
+    "tags": [
+      "Seasonality",
+      "Year-End",
+      "High Win Rate"
+    ]
+  },
+  {
+    "slug": "pre-fomc-announcement-drift",
+    "name": "Pre-FOMC Announcement Drift",
+    "shortName": "Pre-FOMC Drift",
+    "tagline": "Holds SPY during the 24 hours leading into the Federal Reserve's scheduled 2:00 PM ET FOMC rate announcements.",
+    "summary": "Documented by New York Fed economists David Lucca & Emanuel Moench (2015, Journal of Finance), a remarkable share of historical US equity risk premium occurred in the 24 hours immediately preceding the 8 annual FOMC decisions.",
+    "category": "volatility-event",
+    "assetClass": "US ETFs",
+    "tickers": [
+      "SPY",
+      "QQQ"
+    ],
+    "frequency": "Monthly",
+    "difficulty": "Intermediate",
+    "upvotes": 224,
+    "authorOrSource": "Lucca & Moench — Journal of Finance / NY Fed (2015)",
+    "metrics": {
+      "cagr": 4.9,
+      "maxDrawdown": -6.8,
+      "sharpe": 1.24,
+      "winRate": 68,
+      "period": "1994–2025 (Ref)",
+      "benchmarkCagr": 10.2
+    },
+    "equityCurve": [
+      100,
+      103,
+      106,
+      110,
+      113,
+      117,
+      121,
+      125,
+      130,
+      134,
+      139,
+      145
+    ],
+    "entryRules": [
+      "Buy SPY at 2:00 PM ET the day before a scheduled FOMC rate announcement (8 times per year)."
+    ],
+    "exitRules": [
+      "Close 100% at 1:55 PM ET right BEFORE the 2:00 PM ET announcement (avoiding press-conference whip)."
+    ],
+    "positionSizing": "Event-driven sleeve (~8 trading days/year in market); earn T-bill yield the other 244 days.",
+    "whenItWorks": [
+      "Monetary easing or neutral Fed cycles with elevated pre-meeting uncertainty."
+    ],
+    "whenItFails": [
+      "Unexpected hawkish leaks during the Fed blackout period."
+    ],
+    "pythonCode": "# Load official Federal Reserve FOMC calendar dates\n# Enter SPY at T-1 14:00 ET, exit at T 13:55 ET before 14:00 ET statement",
+    "pineScript": "//@version=5\nindicator('FOMC Pre-Announcement Reminder', overlay=true)\nplot(close, color=color.gray)",
+    "tags": [
+      "FOMC",
+      "Fed Drift",
+      "Event-Driven",
+      "NY Fed Paper"
+    ]
+  },
+  {
+    "slug": "turnaround-tuesday-reversion",
+    "name": "Turnaround Tuesday Mean Reversion",
+    "shortName": "Turnaround Tuesday",
+    "tagline": "Buys SPY at Monday's close whenever Monday finishes red, capturing the statistically strong Tuesday rebound.",
+    "summary": "A well-known US equity day-of-week anomaly: weekend negative headlines and retail Monday morning selling create short-term oversold conditions that frequently bounce on Tuesday.",
+    "category": "volatility-event",
+    "assetClass": "US ETFs",
+    "tickers": [
+      "SPY",
+      "QQQ",
+      "DIA"
+    ],
+    "frequency": "Daily",
+    "difficulty": "Beginner",
+    "upvotes": 162,
+    "authorOrSource": "QuantifiedStrategies / Day-of-Week US Equity Studies",
+    "metrics": {
+      "cagr": 1.8,
+      "maxDrawdown": -5.2,
+      "sharpe": 0.54,
+      "winRate": 56,
+      "period": "2017–2026 (Yahoo Live)",
+      "benchmarkCagr": 14.5
+    },
+    "equityCurve": [
+      100.0,
+      102.9,
+      105.9,
+      104.2,
+      111.3,
+      110.4,
+      115.7,
+      119.1,
+      119.1,
+      121.8,
+      122.1,
+      117.5
+    ],
+    "entryRules": [
+      "Day of week is Monday AND SPY closes lower than Friday's close.",
+      "Optional filter: SPY > 200-day SMA. Buy at Monday's close."
+    ],
+    "exitRules": [
+      "Exit at Tuesday's close (or first close above prior day's high)."
+    ],
+    "positionSizing": "100% swing sleeve; invested < 12% of trading days.",
+    "whenItWorks": [
+      "Orderly bull markets with Monday morning profit-taking."
+    ],
+    "whenItFails": [
+      "Crash weeks where Monday's drop accelerates into Tuesday."
+    ],
+    "pythonCode": "import yfinance as yf\n\nc = yf.download('SPY', start='2010-01-01', auto_adjust=True)['Close'].squeeze()\nr = c.pct_change()\nmon_down = (c.index.dayofweek == 0) & (r < 0)\ntue_ret = r.shift(-1)[mon_down]\nprint(f'Turnaround Tuesday Avg Return: {tue_ret.mean():.3%}, Win Rate: {(tue_ret>0).mean():.1%}')",
+    "pineScript": "//@version=5\nstrategy('Turnaround Tuesday', overlay=true)\nisMonDown = dayofweek == dayofweek.monday and close < close[1]\nif isMonDown and close > ta.sma(close, 200)\n    strategy.entry('Tue Bounce', strategy.long)\nif dayofweek == dayofweek.tuesday\n    strategy.close('Tue Bounce')",
+    "tags": [
+      "Day of Week",
+      "Turnaround Tuesday",
+      "SPY"
+    ]
+  },
+  {
+    "slug": "opex-week-seasonality",
+    "name": "Monthly Options Expiration (OpEx) Week",
+    "shortName": "OpEx Week Effect",
+    "tagline": "Exploits dealer gamma pinning and option-hedging flows during the 3rd Friday monthly equity options expiration week.",
+    "summary": "Monthly standard options expire on the 3rd Friday of every month. Dealer delta/gamma hedging and unpinning flows create distinct return asymmetries during OpEx week versus the week immediately following.",
+    "category": "volatility-event",
+    "assetClass": "US ETFs",
+    "tickers": [
+      "SPY",
+      "QQQ"
+    ],
+    "frequency": "Monthly",
+    "difficulty": "Intermediate",
+    "upvotes": 153,
+    "authorOrSource": "Stivers & Sun / Options Expiration Seasonality Research",
+    "metrics": {
+      "cagr": 6.4,
+      "maxDrawdown": -12.1,
+      "sharpe": 0.89,
+      "winRate": 61,
+      "period": "2005–2025 (Ref)",
+      "benchmarkCagr": 10.4
+    },
+    "equityCurve": [
+      100,
+      103,
+      106,
+      109,
+      113,
+      117,
+      121,
+      125,
+      130,
+      135,
+      140,
+      146
+    ],
+    "entryRules": [
+      "Enter SPY at the close of the Friday preceding Monthly OpEx week (2nd Friday of the month) when SPY > 200-SMA."
+    ],
+    "exitRules": [
+      "Exit at the close of Monthly OpEx Friday (3rd Friday of the month)."
+    ],
+    "positionSizing": "Seasonal 5-day monthly sleeve (~20% of trading days).",
+    "whenItWorks": [
+      "Low-to-moderate VIX bull markets with heavy call open interest."
+    ],
+    "whenItFails": [
+      "Quarterly triple-witching selloffs during high-VIX bear markets."
+    ],
+    "pythonCode": "import yfinance as yf\n\nspy = yf.download('SPY', start='2015-01-01', auto_adjust=True)['Close'].squeeze()\nr = spy.pct_change()\n# 3rd Friday falls between day 15 and 21\nopex_week = (r.index.day >= 11) & (r.index.day <= 21)\nprint(f'OpEx Window Avg Daily Return: {r[opex_week].mean():.4%}')",
+    "pineScript": "//@version=5\nstrategy('OpEx Week Window (Approx)', overlay=true)\ninOpex = dayofmonth >= 13 and dayofmonth <= 19\nif inOpex and close > ta.sma(close, 200)\n    strategy.entry('OpEx', strategy.long)\nelse\n    strategy.close('OpEx')",
+    "tags": [
+      "Options Flow",
+      "OpEx",
+      "Calendar Anomaly"
+    ]
+  }
+]
