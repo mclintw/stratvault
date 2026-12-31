@@ -5,9 +5,11 @@ import { ArrowBigUp } from "lucide-react";
 
 export function UpvoteButton({
   slug,
+  name,
   initialCount,
 }: {
   slug: string;
+  name?: string;
   initialCount: number;
 }) {
   const [voted, setVoted] = useState(false);
@@ -31,10 +33,14 @@ export function UpvoteButton({
     }
   }
 
+  const count = initialCount + (voted ? 1 : 0);
+
   return (
     <button
       type="button"
       onClick={toggleVote}
+      aria-pressed={voted}
+      aria-label={`Upvote ${name ?? slug} (${count} votes)`}
       className={`inline-flex cursor-pointer items-center gap-1.5 rounded-xl border px-3.5 py-2 text-xs font-semibold transition-all ${
         voted
           ? "border-emerald-600 bg-emerald-50 text-emerald-800"
@@ -42,11 +48,9 @@ export function UpvoteButton({
       }`}
     >
       <ArrowBigUp
-        className={`h-4 w-4 ${voted ? "fill-emerald-600 text-emerald-600" : "text-zinc-500"}`}
+        className={`h-4 w-4 ${voted ? "fill-emerald-600 text-emerald-600" : "text-zinc-600"}`}
       />
-      <span className="font-mono tabular-nums">
-        {initialCount + (voted ? 1 : 0)}
-      </span>
+      <span className="font-mono tabular-nums">{count}</span>
     </button>
   );
 }

@@ -1,6 +1,7 @@
 "use client";
 
-import { useState } from "react";
+import { Suspense, useEffect, useState } from "react";
+import { useSearchParams } from "next/navigation";
 import {
   Check,
   Sparkles,
@@ -12,10 +13,18 @@ import {
 } from "lucide-react";
 import { SPONSOR_PACKAGES } from "@/data/sponsors";
 
-export default function SponsorPage() {
+function SponsorContent() {
+  const searchParams = useSearchParams();
   const [selectedPkg, setSelectedPkg] = useState("banner");
   const [booked, setBooked] = useState(false);
   const [loading, setLoading] = useState(false);
+
+  useEffect(() => {
+    const plan = searchParams.get("plan");
+    if (plan && SPONSOR_PACKAGES.some((p) => p.id === plan)) {
+      setSelectedPkg(plan);
+    }
+  }, [searchParams]);
 
   async function handleCheckout(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
@@ -28,6 +37,7 @@ export default function SponsorPage() {
         body: JSON.stringify({
           kind: "sponsor",
           packageId: selectedPkg,
+          targetWeek: formData.get("targetWeek"),
           company: formData.get("company"),
           email: formData.get("email"),
           url: formData.get("url"),
@@ -63,14 +73,14 @@ export default function SponsorPage() {
         </p>
       </div>
 
-      {/* Audience Metrics Strip (Plug in real GA4 / Beehiiv stats) */}
+      {/* Audience Highlights */}
       <div className="mt-10 grid grid-cols-1 gap-4 sm:grid-cols-3">
         <div className="rounded-2xl border border-zinc-200 bg-white p-5 text-center shadow-2xs">
           <Users className="mx-auto h-5 w-5 text-emerald-600" />
           <div className="mt-2 font-mono text-2xl font-bold text-zinc-950">
             High-Intent
           </div>
-          <div className="mt-1 text-xs text-zinc-500">
+          <div className="mt-1 text-xs text-zinc-600">
             US Equities, ETF &amp; Python Quant Audience
           </div>
         </div>
@@ -79,17 +89,17 @@ export default function SponsorPage() {
           <div className="mt-2 font-mono text-2xl font-bold text-zinc-950">
             100% Share
           </div>
-          <div className="mt-1 text-xs text-zinc-500">
+          <div className="mt-1 text-xs text-zinc-600">
             Non-rotating exclusive sponsor placements
           </div>
         </div>
         <div className="rounded-2xl border border-zinc-200 bg-white p-5 text-center shadow-2xs">
           <MailOpen className="mx-auto h-5 w-5 text-emerald-600" />
           <div className="mt-2 font-mono text-2xl font-bold text-zinc-950">
-            Sunday Brief
+            Weekly Brief
           </div>
-          <div className="mt-1 text-xs text-zinc-500">
-            Weekly newsletter sent before Monday US open
+          <div className="mt-1 text-xs text-zinc-600">
+            Delivered before Monday US market open
           </div>
         </div>
       </div>
@@ -102,8 +112,8 @@ export default function SponsorPage() {
             <div
               key={pkg.id}
               className={`flex flex-col justify-between rounded-2xl border p-6 transition-all ${
-                pkg.highlighted
-                  ? "border-emerald-600 bg-white shadow-md ring-1 ring-emerald-600/20"
+                active
+                  ? "border-emerald-600 bg-white shadow-md ring-2 ring-emerald-600/20"
                   : "border-zinc-200 bg-white shadow-2xs"
               }`}
             >
@@ -113,7 +123,7 @@ export default function SponsorPage() {
                     {pkg.slotsPerWeek}
                   </span>
                   {pkg.highlighted && (
-                    <span className="rounded-full bg-emerald-100 px-2.5 py-0.5 text-[11px] font-semibold text-emerald-800">
+                    <span className="rounded-full bg-emerald-100 px-2.5 py-0.5 text-xs font-semibold text-emerald-800">
                       Most Popular
                     </span>
                   )}
@@ -126,7 +136,7 @@ export default function SponsorPage() {
                   <span className="font-mono text-3xl font-bold text-zinc-950">
                     {pkg.price}
                   </span>
-                  <span className="text-sm text-zinc-500">{pkg.cadence}</span>
+                  <span className="text-sm text-zinc-600">{pkg.cadence}</span>
                 </div>
                 <p className="mt-3 text-sm leading-relaxed text-zinc-600">
                   {pkg.description}
@@ -146,19 +156,19 @@ export default function SponsorPage() {
                 href="#book"
                 onClick={() => setSelectedPkg(pkg.id)}
                 className={`mt-6 inline-flex h-10 w-full items-center justify-center rounded-xl text-sm font-semibold transition-colors ${
-                  active || pkg.highlighted
+                  active
                     ? "bg-zinc-950 text-white hover:bg-zinc-800"
                     : "border border-zinc-200 bg-zinc-50 text-zinc-900 hover:bg-zinc-100"
                 }`}
               >
-                Select {pkg.price} Package
+                {active ? `Selected (${pkg.price})` : `Select ${pkg.price} Package`}
               </a>
             </div>
           );
         })}
       </div>
 
-      {/* Self-Serve Booking / Stripe Payment Link Section */}
+      {/* Booking Form */}
       <section
         id="book"
         className="mx-auto mt-14 max-w-2xl rounded-2xl border border-zinc-200 bg-white p-6 shadow-2xs sm:p-8"
@@ -170,34 +180,35 @@ export default function SponsorPage() {
           </h2>
         </div>
         <p className="mt-1.5 text-sm text-zinc-600">
-          Pick your package and target week. Connect your{" "}
-          <strong className="font-semibold text-zinc-900">
-            Stripe Payment Link
-          </strong>{" "}
-          here for instant self-serve checkout (just like{" "}
-          <code className="font-mono text-xs">agentusecases.ai/sponsor</code>).
+          Choose your package, preferred launch week, and ad copy below. We will
+          confirm slot availability and send your invoice link within 24 hours.
         </p>
 
         {booked ? (
           <div className="mt-6 rounded-xl border border-emerald-200 bg-emerald-50 p-5 text-sm text-emerald-900">
             <div className="flex items-center gap-2 font-semibold">
               <CheckCircle2 className="h-5 w-5 text-emerald-600" />
-              <span>Slot Request Captured (Demo Mode)</span>
+              <span>Sponsorship Request Received</span>
             </div>
             <p className="mt-1.5 text-xs leading-relaxed text-emerald-800">
-              Replace this form action with your live Stripe Payment Link URL
-              (e.g., <code className="font-mono">https://buy.stripe.com/...</code>)
-              to accept automated $350–$500 sponsor payments immediately.
+              Thank you! Your slot reservation has been recorded. We will verify
+              availability for your target week and follow up by email with your
+              checkout link and placement preview.
             </p>
           </div>
         ) : (
           <form onSubmit={handleCheckout} className="mt-6 space-y-4">
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
               <div>
-                <label className="block text-xs font-semibold text-zinc-800">
-                  Package
+                <label
+                  htmlFor="sponsor-package"
+                  className="block text-xs font-semibold text-zinc-800"
+                >
+                  Package *
                 </label>
                 <select
+                  id="sponsor-package"
+                  name="packageId"
                   value={selectedPkg}
                   onChange={(e) => setSelectedPkg(e.target.value)}
                   className="mt-1.5 h-10 w-full rounded-xl border border-zinc-200 bg-white px-3 text-sm outline-none focus:border-emerald-500"
@@ -211,7 +222,28 @@ export default function SponsorPage() {
                 </select>
               </div>
               <div>
-                <label className="block text-xs font-semibold text-zinc-800">
+                <label
+                  htmlFor="sponsor-week"
+                  className="block text-xs font-semibold text-zinc-800"
+                >
+                  Target Start Week *
+                </label>
+                <input
+                  id="sponsor-week"
+                  name="targetWeek"
+                  type="week"
+                  required
+                  className="mt-1.5 h-10 w-full rounded-xl border border-zinc-200 bg-white px-3 text-sm outline-none focus:border-emerald-500"
+                />
+              </div>
+            </div>
+
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+              <div>
+                <label
+                  htmlFor="sponsor-company"
+                  className="block text-xs font-semibold text-zinc-800"
+                >
                   Company / Brand Name *
                 </label>
                 <input
@@ -219,15 +251,16 @@ export default function SponsorPage() {
                   name="company"
                   type="text"
                   required
+                  autoComplete="organization"
                   placeholder="e.g., QuantData API"
                   className="mt-1.5 h-10 w-full rounded-xl border border-zinc-200 px-3 text-sm outline-none focus:border-emerald-500"
                 />
               </div>
-            </div>
-
-            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
               <div>
-                <label className="block text-xs font-semibold text-zinc-800">
+                <label
+                  htmlFor="sponsor-email"
+                  className="block text-xs font-semibold text-zinc-800"
+                >
                   Work Email *
                 </label>
                 <input
@@ -235,27 +268,35 @@ export default function SponsorPage() {
                   name="email"
                   type="email"
                   required
+                  autoComplete="email"
                   placeholder="growth@company.com"
-                  className="mt-1.5 h-10 w-full rounded-xl border border-zinc-200 px-3 text-sm outline-none focus:border-emerald-500"
-                />
-              </div>
-              <div>
-                <label className="block text-xs font-semibold text-zinc-800">
-                  Landing Page URL *
-                </label>
-                <input
-                  id="sponsor-url"
-                  name="url"
-                  type="url"
-                  required
-                  placeholder="https://yourproduct.com/?ref=stratvault"
                   className="mt-1.5 h-10 w-full rounded-xl border border-zinc-200 px-3 text-sm outline-none focus:border-emerald-500"
                 />
               </div>
             </div>
 
             <div>
-              <label className="block text-xs font-semibold text-zinc-800">
+              <label
+                htmlFor="sponsor-url"
+                className="block text-xs font-semibold text-zinc-800"
+              >
+                Landing Page URL *
+              </label>
+              <input
+                id="sponsor-url"
+                name="url"
+                type="url"
+                required
+                placeholder="https://yourproduct.com/?ref=stratvault"
+                className="mt-1.5 h-10 w-full rounded-xl border border-zinc-200 px-3 text-sm outline-none focus:border-emerald-500"
+              />
+            </div>
+
+            <div>
+              <label
+                htmlFor="sponsor-pitch"
+                className="block text-xs font-semibold text-zinc-800"
+              >
                 1-Line Ad Pitch (max 140 chars) *
               </label>
               <input
@@ -274,11 +315,21 @@ export default function SponsorPage() {
               disabled={loading}
               className="inline-flex h-11 w-full cursor-pointer items-center justify-center gap-2 rounded-xl bg-emerald-600 px-5 text-sm font-semibold text-white shadow-2xs transition-colors hover:bg-emerald-700 disabled:opacity-60"
             >
-              <span>Proceed to Checkout</span>
+              <span>{loading ? "Submitting..." : "Request Sponsorship Slot"}</span>
             </button>
           </form>
         )}
       </section>
     </div>
+  );
+}
+
+export default function SponsorPage() {
+  return (
+    <Suspense
+      fallback={<div className="mx-auto max-w-6xl px-4 py-12 text-sm text-zinc-600">Loading sponsorship packages...</div>}
+    >
+      <SponsorContent />
+    </Suspense>
   );
 }

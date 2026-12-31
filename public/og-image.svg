@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630" fill="none">
+  <rect width="1200" height="630" fill="#fafafa"/>
+  <rect x="48" y="48" width="1104" height="534" rx="28" fill="#ffffff" stroke="#e4e4e7" stroke-width="2"/>
+  <rect x="96" y="100" width="56" height="56" rx="14" fill="#09090b"/>
+  <path d="M110 138L120 126L128 134L140 118" stroke="#34d399" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+  <text x="172" y="140" font-family="system-ui, -apple-system, sans-serif" font-size="36" font-weight="700" fill="#09090b">StratVault</text>
+  <text x="96" y="250" font-family="system-ui, -apple-system, sans-serif" font-size="56" font-weight="800" fill="#09090b">The Open Directory of</text>
+  <text x="96" y="320" font-family="system-ui, -apple-system, sans-serif" font-size="56" font-weight="800" fill="#059669">US Stock &amp; ETF Strategies</text>
+  <text x="96" y="395" font-family="system-ui, -apple-system, sans-serif" font-size="26" fill="#52525b">60+ Public Strategies · Yahoo Finance Backtests · Drawdown Charts · Python &amp; Pine v5</text>
+  <path d="M96 510 L260 470 L420 492 L580 435 L740 455 L900 390 L1080 330" stroke="#059669" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+  <text x="96" y="545" font-family="ui-monospace, monospace" font-size="22" font-weight="600" fill="#059669">stratvault.leadhigh.ai</text>
+</svg>

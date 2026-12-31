@@ -91,7 +91,25 @@ def summarize_returns(rets: list[float], periods_per_year: float, start_year: st
     win_rate = (sum(1 for r in active_rets if r > 0) / len(active_rets) * 100.0) if active_rets else 50.0
 
     step = (len(equity) - 1) / 11.0
-    curve = [round(equity[round(i * step)], 1) for i in range(12)]
+    indices = sorted(set([round(i * step) for i in range(12)]))
+    # Preserve exact max-drawdown trough point so the chart always reflects Max Drawdown
+    peak_so_far = equity[0]
+    worst_dd = 0.0
+    trough_idx = 0
+    for idx_e, val in enumerate(equity):
+        if val > peak_so_far:
+            peak_so_far = val
+        dd = val / peak_so_far - 1.0
+        if dd < worst_dd:
+            worst_dd = dd
+            trough_idx = idx_e
+    if trough_idx not in indices:
+        # Replace closest interior sample point with exact trough
+        interior = [x for x in indices if 0 < x < len(equity) - 1]
+        closest = min(interior, key=lambda x: abs(x - trough_idx))
+        indices[indices.index(closest)] = trough_idx
+        indices.sort()
+    curve = [round(equity[i], 1) for i in indices]
 
     return {
         "metrics": {
@@ -99,7 +117,7 @@ def summarize_returns(rets: list[float], periods_per_year: float, start_year: st
             "maxDrawdown": round(max_dd, 1),
             "sharpe": round(sharpe, 2),
             "winRate": round(win_rate),
-            "period": f"{start_year}–{end_year} (Yahoo Live)",
+            "period": f"{start_year}–{end_year} (Yahoo Backtest)",
             "benchmarkCagr": round(bench_cagr, 1),
         },
         "equityCurve": curve,
@@ -328,10 +346,13 @@ def main() -> None:
     if "--apply" in sys.argv:
         existing = json.loads(DATA_PATH.read_text(encoding="utf-8"))
         updated = 0
+        today_str = datetime.now(timezone.utc).strftime("%Y-%m-%d")
         for item in existing:
             if item["slug"] in results:
                 item["metrics"] = results[item["slug"]]["metrics"]
                 item["equityCurve"] = results[item["slug"]]["equityCurve"]
+                item["dataSource"] = "yahoo-backtest"
+                item["lastUpdated"] = today_str
                 updated += 1
         DATA_PATH.write_text(json.dumps(existing, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
         print(f"Updated {updated} strategies (monthly + daily) with live Yahoo Finance backtests.")

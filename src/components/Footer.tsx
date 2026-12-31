@@ -52,6 +52,11 @@ export function Footer() {
                 </Link>
               </li>
               <li>
+                <Link href="/compare" className="hover:text-zinc-950">
+                  Compare Strategies
+                </Link>
+              </li>
+              <li>
                 <Link href="/submit" className="hover:text-zinc-950">
                   Submit a Strategy
                 </Link>
@@ -59,6 +64,11 @@ export function Footer() {
               <li>
                 <Link href="/sponsor" className="hover:text-zinc-950">
                   Sponsor & Advertise
+                </Link>
+              </li>
+              <li>
+                <Link href="/privacy" className="hover:text-zinc-950">
+                  Privacy Policy & Contact
                 </Link>
               </li>
             </ul>

@@ -56,7 +56,7 @@ export default function SubmitPage() {
         </p>
       </div>
 
-      {/* Pricing Tier Toggle (OpenAlternative Playbook) */}
+      {/* Pricing Tier Toggle */}
       <div className="mt-10 grid grid-cols-1 gap-4 sm:grid-cols-2">
         <button
           type="button"
@@ -78,7 +78,7 @@ export default function SubmitPage() {
           <p className="mt-2 text-xs leading-relaxed text-zinc-600">
             Reviewed in our weekly community queue (usually 7–14 days).
           </p>
-          <ul className="mt-4 space-y-2 text-xs text-zinc-600">
+          <ul className="mt-4 space-y-2 text-xs text-zinc-700">
             <li className="flex items-center gap-2">
               <Check className="h-3.5 w-3.5 text-emerald-600" />
               <span>Permanent SEO strategy page</span>
@@ -106,21 +106,21 @@ export default function SubmitPage() {
             </span>
             <span className="font-mono text-lg font-bold text-emerald-700">
               $199{" "}
-              <span className="text-xs font-normal text-zinc-500">one-time</span>
+              <span className="text-xs font-normal text-zinc-600">one-time</span>
             </span>
           </div>
           <p className="mt-2 text-xs leading-relaxed text-zinc-600">
             Ideal for quant SaaS tools, open-source libraries, and financial
-            newsletters seeking instant exposure &amp; a dofollow backlink.
+            newsletters seeking priority review &amp; transparent sponsored placement.
           </p>
           <ul className="mt-4 space-y-2 text-xs text-zinc-700">
             <li className="flex items-center gap-2">
               <Check className="h-3.5 w-3.5 text-emerald-600" />
-              <span>Published within 24 hours with Popular badge</span>
+              <span>Reviewed &amp; published within 24 hours with a clearly labeled Featured Sponsor badge</span>
             </li>
             <li className="flex items-center gap-2">
               <Check className="h-3.5 w-3.5 text-emerald-600" />
-              <span>Featured in next Sunday&apos;s Weekly Quant Brief</span>
+              <span>Highlighted in our next Weekly Quant Brief</span>
             </li>
             <li className="flex items-center gap-2">
               <Check className="h-3.5 w-3.5 text-emerald-600" />
@@ -136,19 +136,22 @@ export default function SubmitPage() {
           <div className="py-8 text-center">
             <CheckCircle2 className="mx-auto h-10 w-10 text-emerald-600" />
             <h2 className="mt-3 text-lg font-semibold text-zinc-950">
-              Strategy Submission Received!
+              Strategy Submission Received
             </h2>
             <p className="mx-auto mt-2 max-w-md text-sm text-zinc-600">
               {tier === "featured"
-                ? "In production, this button redirects directly to your Stripe Checkout link ($199) and triggers instant publishing."
-                : "Thanks for contributing! Our curation pipeline will review the rules and add it to the directory queue."}
+                ? "Thank you! Your Fast-Track Featured request has been saved. We will review your strategy rules and email your checkout link within 24 hours."
+                : "Thanks for contributing! Our curation queue will review the rules and email you once it is published."}
             </p>
           </div>
         ) : (
           <form onSubmit={handleSubmit} className="space-y-5">
             <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
               <div>
-                <label className="block text-xs font-semibold text-zinc-800">
+                <label
+                  htmlFor="strategy-name"
+                  className="block text-xs font-semibold text-zinc-800"
+                >
                   Strategy Name *
                 </label>
                 <input
@@ -161,7 +164,10 @@ export default function SubmitPage() {
                 />
               </div>
               <div>
-                <label className="block text-xs font-semibold text-zinc-800">
+                <label
+                  htmlFor="strategy-category"
+                  className="block text-xs font-semibold text-zinc-800"
+                >
                   Category *
                 </label>
                 <select
@@ -180,7 +186,10 @@ export default function SubmitPage() {
 
             <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
               <div>
-                <label className="block text-xs font-semibold text-zinc-800">
+                <label
+                  htmlFor="strategy-tickers"
+                  className="block text-xs font-semibold text-zinc-800"
+                >
                   Tickers / Universe *
                 </label>
                 <input
@@ -193,7 +202,10 @@ export default function SubmitPage() {
                 />
               </div>
               <div>
-                <label className="block text-xs font-semibold text-zinc-800">
+                <label
+                  htmlFor="strategy-source"
+                  className="block text-xs font-semibold text-zinc-800"
+                >
                   Source Paper / GitHub / Author URL *
                 </label>
                 <input
@@ -208,7 +220,10 @@ export default function SubmitPage() {
             </div>
 
             <div>
-              <label className="block text-xs font-semibold text-zinc-800">
+              <label
+                htmlFor="strategy-rules"
+                className="block text-xs font-semibold text-zinc-800"
+              >
                 Plain-English Entry &amp; Exit Rules *
               </label>
               <textarea
@@ -222,7 +237,10 @@ export default function SubmitPage() {
             </div>
 
             <div>
-              <label className="block text-xs font-semibold text-zinc-800">
+              <label
+                htmlFor="submitter-email"
+                className="block text-xs font-semibold text-zinc-800"
+              >
                 Your Email (for approval notification) *
               </label>
               <input
@@ -230,6 +248,7 @@ export default function SubmitPage() {
                 name="email"
                 type="email"
                 required
+                autoComplete="email"
                 placeholder="you@domain.com"
                 className="mt-1.5 h-10 w-full rounded-xl border border-zinc-200 px-3 text-sm outline-none focus:border-emerald-500"
               />
@@ -242,9 +261,11 @@ export default function SubmitPage() {
             >
               <Send className="h-4 w-4" />
               <span>
-                {tier === "featured"
-                  ? "Continue to Stripe Checkout ($199)"
-                  : "Submit Free Listing"}
+                {loading
+                  ? "Submitting..."
+                  : tier === "featured"
+                    ? "Request Fast-Track Featured Listing ($199)"
+                    : "Submit Free Listing"}
               </span>
             </button>
           </form>

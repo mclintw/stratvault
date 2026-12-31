@@ -53,11 +53,15 @@ export function NewsletterBox({ compact = false }: { compact?: boolean }) {
         }
       >
         <div className="relative flex-1">
-          <Mail className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-zinc-400" />
+          <label htmlFor={inputId} className="sr-only">
+            Email address for Weekly Quant Brief
+          </label>
+          <Mail className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-zinc-500" />
           <input
             id={inputId}
             name="email"
             type="email"
+            autoComplete="email"
             required
             value={email}
             onChange={(e) => setEmail(e.target.value)}

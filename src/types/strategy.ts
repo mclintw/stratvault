@@ -33,6 +33,8 @@ export interface Strategy {
   featured?: boolean;
   upvotes: number;
   authorOrSource: string;
+  dataSource?: "yahoo-backtest" | "literature-ref";
+  lastUpdated?: string;
   metrics: StrategyMetrics;
   equityCurve: number[]; // 12 normalized points starting at 100
   entryRules: string[];

@@ -16,9 +16,9 @@ import { Strategy } from "@/types/strategy";
 import { getCategoryById } from "@/data/categories";
 
 const SERIES_COLORS = [
-  { stroke: "#059669", bg: "bg-emerald-500", text: "text-emerald-700", ring: "ring-emerald-200" },
-  { stroke: "#4f46e5", bg: "bg-indigo-500", text: "text-indigo-700", ring: "ring-indigo-200" },
-  { stroke: "#d97706", bg: "bg-amber-500", text: "text-amber-700", ring: "ring-amber-200" },
+  { stroke: "#059669", bg: "bg-emerald-500" },
+  { stroke: "#4f46e5", bg: "bg-indigo-500" },
+  { stroke: "#d97706", bg: "bg-amber-500" },
 ];
 
 const PRESETS = [
@@ -47,15 +47,19 @@ export function CompareClient({ strategies }: { strategies: Strategy[] }) {
   const initialSlugs = useMemo(() => {
     const param = searchParams.get("s");
     if (param) {
-      const valid = param
-        .split(",")
-        .filter((slug) => strategies.some((s) => s.slug === slug))
-        .slice(0, 3);
-      if (valid.length >= 2) return valid;
-      if (valid.length === 1) {
+      const uniqueValid = Array.from(
+        new Set(
+          param
+            .split(",")
+            .filter((slug) => strategies.some((s) => s.slug === slug))
+        )
+      ).slice(0, 3);
+      if (uniqueValid.length >= 2) return uniqueValid;
+      if (uniqueValid.length === 1) {
         const second =
-          strategies.find((s) => s.slug !== valid[0])?.slug ?? valid[0];
-        return [valid[0], second];
+          strategies.find((s) => s.slug !== uniqueValid[0])?.slug ??
+          uniqueValid[0];
+        return [uniqueValid[0], second];
       }
     }
     return ["dual-momentum-gem", "all-weather-portfolio"];
@@ -80,7 +84,12 @@ export function CompareClient({ strategies }: { strategies: Strategy[] }) {
   }
 
   function handleSelectChange(index: number, newSlug: string) {
+    // Prevent duplicate strategy across columns by swapping if already chosen
+    const existingIdx = selectedSlugs.indexOf(newSlug);
     const next = [...selectedSlugs];
+    if (existingIdx !== -1 && existingIdx !== index) {
+      next[existingIdx] = next[index];
+    }
     next[index] = newSlug;
     updateSlugs(next);
   }
@@ -98,7 +107,11 @@ export function CompareClient({ strategies }: { strategies: Strategy[] }) {
 
   async function copyShareLink() {
     try {
-      await navigator.clipboard.writeText(window.location.href);
+      // Build directly from selectedSlugs state so it is always fresh (zero race condition)
+      const url = `${window.location.origin}/compare?s=${encodeURIComponent(
+        selectedSlugs.join(",")
+      )}`;
+      await navigator.clipboard.writeText(url);
       setCopied(true);
       setTimeout(() => setCopied(false), 1800);
     } catch {
@@ -109,7 +122,7 @@ export function CompareClient({ strategies }: { strategies: Strategy[] }) {
   // Multi-line SVG chart geometry
   const chartW = 760;
   const chartH = 240;
-  const padL = 44;
+  const padL = 48;
   const padR = 20;
   const padT = 16;
   const padB = 28;
@@ -118,11 +131,10 @@ export function CompareClient({ strategies }: { strategies: Strategy[] }) {
   const minVal = Math.min(95, ...allPoints);
   const maxVal = Math.max(120, ...allPoints);
   const range = maxVal - minVal || 1;
-
   const yTicks = [minVal, minVal + range * 0.33, minVal + range * 0.66, maxVal];
 
   const bestCagr = Math.max(...selected.map((s) => s.metrics.cagr));
-  const bestDd = Math.max(...selected.map((s) => s.metrics.maxDrawdown)); // least negative
+  const bestDd = Math.max(...selected.map((s) => s.metrics.maxDrawdown));
   const bestSharpe = Math.max(...selected.map((s) => s.metrics.sharpe));
   const bestWinRate = Math.max(...selected.map((s) => s.metrics.winRate));
 
@@ -131,7 +143,7 @@ export function CompareClient({ strategies }: { strategies: Strategy[] }) {
       {/* Quick Presets */}
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="flex flex-wrap items-center gap-2">
-          <span className="text-xs font-semibold uppercase tracking-wider text-zinc-400">
+          <span className="text-xs font-semibold uppercase tracking-wider text-zinc-600">
             Popular Matchups:
           </span>
           {PRESETS.map((p) => (
@@ -176,6 +188,8 @@ export function CompareClient({ strategies }: { strategies: Strategy[] }) {
             >
               <span className={`h-3 w-3 shrink-0 rounded-full ${color.bg}`} />
               <select
+                id={`compare-slot-${idx}`}
+                name={`compare-slot-${idx}`}
                 aria-label={`Select strategy ${idx + 1}`}
                 value={slug}
                 onChange={(e) => handleSelectChange(idx, e.target.value)}
@@ -193,7 +207,7 @@ export function CompareClient({ strategies }: { strategies: Strategy[] }) {
                   type="button"
                   onClick={() => removeSlot(idx)}
                   aria-label="Remove strategy"
-                  className="cursor-pointer rounded-lg p-1 text-zinc-400 hover:bg-zinc-100 hover:text-zinc-700"
+                  className="cursor-pointer rounded-lg p-1 text-zinc-500 hover:bg-zinc-100 hover:text-zinc-800"
                 >
                   <X className="h-4 w-4" />
                 </button>
@@ -206,7 +220,7 @@ export function CompareClient({ strategies }: { strategies: Strategy[] }) {
           <button
             type="button"
             onClick={addThirdSlot}
-            className="flex cursor-pointer items-center justify-center gap-2 rounded-2xl border border-dashed border-zinc-300 bg-zinc-50/70 p-3.5 text-sm font-medium text-zinc-600 transition-colors hover:border-emerald-400 hover:bg-emerald-50/50 hover:text-emerald-800"
+            className="flex cursor-pointer items-center justify-center gap-2 rounded-2xl border border-dashed border-zinc-300 bg-zinc-50/70 p-3.5 text-sm font-medium text-zinc-700 transition-colors hover:border-emerald-400 hover:bg-emerald-50/50 hover:text-emerald-800"
           >
             <Plus className="h-4 w-4" />
             <span>Add 3rd Strategy</span>
@@ -215,7 +229,7 @@ export function CompareClient({ strategies }: { strategies: Strategy[] }) {
       </div>
 
       {/* Multi-Line Equity Curve Overlay Chart */}
-      <div className="rounded-2xl border border-zinc-200 bg-white p-6 shadow-2xs">
+      <div className="rounded-2xl border border-zinc-200 bg-white p-5 shadow-2xs sm:p-6">
         <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-center">
           <div className="flex items-center gap-2">
             <GitCompareArrows className="h-4.5 w-4.5 text-emerald-600" />
@@ -225,10 +239,15 @@ export function CompareClient({ strategies }: { strategies: Strategy[] }) {
           </div>
           <div className="flex flex-wrap items-center gap-4 text-xs">
             {selected.map((s, idx) => (
-              <div key={s.slug} className="flex items-center gap-1.5 font-medium text-zinc-700">
-                <span className={`h-2.5 w-2.5 rounded-full ${SERIES_COLORS[idx].bg}`} />
+              <div
+                key={s.slug}
+                className="flex items-center gap-1.5 font-medium text-zinc-700"
+              >
+                <span
+                  className={`h-2.5 w-2.5 rounded-full ${SERIES_COLORS[idx].bg}`}
+                />
                 <span>{s.shortName}</span>
-                <span className="font-mono text-zinc-400">
+                <span className="font-mono text-zinc-600">
                   ({s.equityCurve[s.equityCurve.length - 1]} pts)
                 </span>
               </div>
@@ -239,10 +258,9 @@ export function CompareClient({ strategies }: { strategies: Strategy[] }) {
         <div className="mt-5 overflow-x-auto">
           <svg
             viewBox={`0 0 ${chartW} ${chartH}`}
-            className="h-60 w-full min-w-[520px]"
+            className="h-56 w-full min-w-[460px] sm:h-60"
             fill="none"
           >
-            {/* Horizontal grid lines & Y labels */}
             {yTicks.map((tick, i) => {
               const y =
                 padT + (1 - (tick - minVal) / range) * (chartH - padT - padB);
@@ -260,7 +278,7 @@ export function CompareClient({ strategies }: { strategies: Strategy[] }) {
                     x={padL - 8}
                     y={y + 4}
                     textAnchor="end"
-                    fill="#71717a"
+                    fill="#52525b"
                     fontSize="10"
                     fontFamily="ui-monospace, monospace"
                   >
@@ -270,7 +288,6 @@ export function CompareClient({ strategies }: { strategies: Strategy[] }) {
               );
             })}
 
-            {/* Curves */}
             {selected.map((s, idx) => {
               const pts = s.equityCurve.map((val, i) => {
                 const x =
@@ -307,18 +324,82 @@ export function CompareClient({ strategies }: { strategies: Strategy[] }) {
             })}
           </svg>
         </div>
-        <p className="mt-2 text-[11px] text-zinc-400">
-          Illustrative literature reference trajectories normalized to 100 at period start. Always verify on identical date ranges before live allocation.
+        <p className="mt-2 text-xs text-zinc-600">
+          Each curve starts at 100. Yahoo Backtested strategies reflect real historical windows; Literature Reference models reflect normalized 10-year trajectories matching published CAGR &amp; Max Drawdown.
         </p>
       </div>
 
-      {/* Side-by-Side Comparison Matrix */}
-      <div className="overflow-hidden rounded-2xl border border-zinc-200 bg-white shadow-2xs">
+      {/* Mobile Stacked Comparison Cards (< md) */}
+      <div className="space-y-4 md:hidden">
+        {selected.map((s, idx) => (
+          <div
+            key={s.slug}
+            className="rounded-2xl border border-zinc-200 bg-white p-5 shadow-2xs"
+          >
+            <div className="flex items-center justify-between gap-2">
+              <div className="flex items-center gap-2">
+                <span className={`h-3 w-3 rounded-full ${SERIES_COLORS[idx].bg}`} />
+                <Link
+                  href={`/strategies/${s.slug}`}
+                  className="text-base font-bold text-zinc-950 hover:text-emerald-700"
+                >
+                  {s.shortName}
+                </Link>
+              </div>
+              <Link
+                href={`/strategies/${s.slug}`}
+                className="inline-flex items-center gap-1 text-xs font-semibold text-emerald-700"
+              >
+                <span>Details</span>
+                <ArrowUpRight className="h-3.5 w-3.5" />
+              </Link>
+            </div>
+
+            <div className="mt-4 grid grid-cols-2 gap-3 rounded-xl bg-zinc-50 p-3">
+              <div>
+                <div className="text-xs text-zinc-600">CAGR</div>
+                <div className="font-mono text-base font-bold text-emerald-700">
+                  +{s.metrics.cagr.toFixed(1)}%
+                </div>
+              </div>
+              <div>
+                <div className="text-xs text-zinc-600">Max Drawdown</div>
+                <div className="font-mono text-base font-bold text-rose-600">
+                  {s.metrics.maxDrawdown.toFixed(1)}%
+                </div>
+              </div>
+              <div>
+                <div className="text-xs text-zinc-600">Sharpe Ratio</div>
+                <div className="font-mono text-base font-bold text-zinc-900">
+                  {s.metrics.sharpe.toFixed(2)}
+                </div>
+              </div>
+              <div>
+                <div className="text-xs text-zinc-600">Win Rate</div>
+                <div className="font-mono text-base font-bold text-zinc-900">
+                  {s.metrics.winRate}%
+                </div>
+              </div>
+            </div>
+
+            <div className="mt-3 text-xs text-zinc-700">
+              <strong>Style:</strong> {getCategoryById(s.category)?.shortName} ·{" "}
+              {s.frequency} · {s.difficulty}
+            </div>
+            <div className="mt-2 text-xs text-zinc-700">
+              <strong>Key Risk:</strong> {s.whenItFails[0]}
+            </div>
+          </div>
+        ))}
+      </div>
+
+      {/* Desktop Side-by-Side Comparison Matrix (>= md) */}
+      <div className="hidden overflow-hidden rounded-2xl border border-zinc-200 bg-white shadow-2xs md:block">
         <div className="overflow-x-auto">
           <table className="w-full min-w-[640px] border-collapse text-left text-sm">
             <thead>
               <tr className="border-b border-zinc-200 bg-zinc-50/80">
-                <th className="w-44 px-5 py-4 text-xs font-semibold uppercase tracking-wider text-zinc-500">
+                <th className="w-44 px-5 py-4 text-xs font-semibold uppercase tracking-wider text-zinc-600">
                   Metric / Rule
                 </th>
                 {selected.map((s, idx) => (
@@ -337,7 +418,7 @@ export function CompareClient({ strategies }: { strategies: Strategy[] }) {
                       </div>
                       <Link
                         href={`/strategies/${s.slug}`}
-                        className="text-zinc-400 hover:text-emerald-600"
+                        className="text-zinc-500 hover:text-emerald-600"
                         title="Open full strategy"
                       >
                         <ArrowUpRight className="h-4 w-4" />
@@ -349,15 +430,15 @@ export function CompareClient({ strategies }: { strategies: Strategy[] }) {
             </thead>
             <tbody className="divide-y divide-zinc-100">
               <tr>
-                <td className="px-5 py-3.5 text-xs font-semibold text-zinc-500">
-                  Ref CAGR
+                <td className="px-5 py-3.5 text-xs font-semibold text-zinc-600">
+                  CAGR
                 </td>
                 {selected.map((s) => (
                   <td key={s.slug} className="px-5 py-3.5 font-mono font-bold tabular-nums">
                     <span
                       className={
                         s.metrics.cagr === bestCagr
-                          ? "inline-flex items-center gap-1 rounded-md bg-emerald-50 px-2 py-0.5 text-emerald-700"
+                          ? "inline-flex items-center gap-1 rounded-md bg-emerald-50 px-2 py-0.5 text-emerald-800"
                           : "text-zinc-800"
                       }
                     >
@@ -371,7 +452,7 @@ export function CompareClient({ strategies }: { strategies: Strategy[] }) {
               </tr>
 
               <tr>
-                <td className="px-5 py-3.5 text-xs font-semibold text-zinc-500">
+                <td className="px-5 py-3.5 text-xs font-semibold text-zinc-600">
                   Max Drawdown
                 </td>
                 {selected.map((s) => (
@@ -379,7 +460,7 @@ export function CompareClient({ strategies }: { strategies: Strategy[] }) {
                     <span
                       className={
                         s.metrics.maxDrawdown === bestDd
-                          ? "inline-flex items-center gap-1 rounded-md bg-emerald-50 px-2 py-0.5 text-emerald-700"
+                          ? "inline-flex items-center gap-1 rounded-md bg-emerald-50 px-2 py-0.5 text-emerald-800"
                           : "text-rose-600"
                       }
                     >
@@ -393,7 +474,7 @@ export function CompareClient({ strategies }: { strategies: Strategy[] }) {
               </tr>
 
               <tr>
-                <td className="px-5 py-3.5 text-xs font-semibold text-zinc-500">
+                <td className="px-5 py-3.5 text-xs font-semibold text-zinc-600">
                   Sharpe Ratio
                 </td>
                 {selected.map((s) => (
@@ -401,7 +482,7 @@ export function CompareClient({ strategies }: { strategies: Strategy[] }) {
                     <span
                       className={
                         s.metrics.sharpe === bestSharpe
-                          ? "inline-flex items-center gap-1 rounded-md bg-emerald-50 px-2 py-0.5 text-emerald-700"
+                          ? "inline-flex items-center gap-1 rounded-md bg-emerald-50 px-2 py-0.5 text-emerald-800"
                           : "text-zinc-800"
                       }
                     >
@@ -415,7 +496,7 @@ export function CompareClient({ strategies }: { strategies: Strategy[] }) {
               </tr>
 
               <tr>
-                <td className="px-5 py-3.5 text-xs font-semibold text-zinc-500">
+                <td className="px-5 py-3.5 text-xs font-semibold text-zinc-600">
                   Win Rate
                 </td>
                 {selected.map((s) => (
@@ -434,7 +515,18 @@ export function CompareClient({ strategies }: { strategies: Strategy[] }) {
               </tr>
 
               <tr>
-                <td className="px-5 py-3.5 text-xs font-semibold text-zinc-500">
+                <td className="px-5 py-3.5 text-xs font-semibold text-zinc-600">
+                  Data Source
+                </td>
+                {selected.map((s) => (
+                  <td key={s.slug} className="px-5 py-3.5 text-xs text-zinc-700">
+                    {s.metrics.period}
+                  </td>
+                ))}
+              </tr>
+
+              <tr>
+                <td className="px-5 py-3.5 text-xs font-semibold text-zinc-600">
                   Category &amp; Freq
                 </td>
                 {selected.map((s) => (
@@ -447,7 +539,7 @@ export function CompareClient({ strategies }: { strategies: Strategy[] }) {
               </tr>
 
               <tr>
-                <td className="px-5 py-3.5 text-xs font-semibold text-zinc-500">
+                <td className="px-5 py-3.5 text-xs font-semibold text-zinc-600">
                   Tickers
                 </td>
                 {selected.map((s) => (
@@ -456,7 +548,7 @@ export function CompareClient({ strategies }: { strategies: Strategy[] }) {
                       {s.tickers.slice(0, 5).map((t) => (
                         <span
                           key={t}
-                          className="rounded border border-zinc-200 bg-zinc-50 px-1.5 py-0.5 font-mono text-[11px] text-zinc-700"
+                          className="rounded border border-zinc-200 bg-zinc-50 px-1.5 py-0.5 font-mono text-xs text-zinc-700"
                         >
                           {t}
                         </span>
@@ -467,7 +559,7 @@ export function CompareClient({ strategies }: { strategies: Strategy[] }) {
               </tr>
 
               <tr>
-                <td className="px-5 py-4 align-top text-xs font-semibold text-zinc-500">
+                <td className="px-5 py-4 align-top text-xs font-semibold text-zinc-600">
                   When It Works
                 </td>
                 {selected.map((s) => (
@@ -482,7 +574,7 @@ export function CompareClient({ strategies }: { strategies: Strategy[] }) {
               </tr>
 
               <tr>
-                <td className="px-5 py-4 align-top text-xs font-semibold text-zinc-500">
+                <td className="px-5 py-4 align-top text-xs font-semibold text-zinc-600">
                   Key Risks / Failure
                 </td>
                 {selected.map((s) => (

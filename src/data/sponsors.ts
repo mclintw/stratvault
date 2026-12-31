@@ -1,36 +1,36 @@
 import { SponsorSlot } from "@/types/strategy";
 
-// Replace hrefs with real affiliate / direct sponsor URLs once live.
+// Open sponsor slots — replace with active sponsor creative once booked.
 export const HOMEPAGE_SPONSOR: SponsorSlot = {
   id: "featured-banner",
-  name: "TradingView Pro+",
+  name: "Exclusive Top Banner Slot — Open",
   tagline:
-    "Test Pine Script strategies on 20+ years of US equity & ETF intraday data with instant Strategy Tester reports.",
-  badge: "Featured Sponsor",
-  ctaText: "Start Free Trial",
-  href: "/sponsor#book",
+    "Reach systematic US stock & ETF traders researching Python backtests, Pine Script templates, and quantitative models.",
+  badge: "Sponsor Slot Open · $500/wk",
+  ctaText: "Reserve Top Banner",
+  href: "/sponsor?plan=banner#book",
   accent: "emerald",
 };
 
 export const SIDEBAR_SPONSORS: SponsorSlot[] = [
   {
     id: "data-api-slot",
-    name: "Polygon.io Market Data",
+    name: "Market Data & Quant API Slot",
     tagline:
-      "Institutional-grade tick, OHLCV, and corporate action APIs for Python backtesting.",
-    badge: "Partner",
-    ctaText: "Explore API",
-    href: "/sponsor#book",
+      "Place your OHLCV data feed, fundamental API, or backtesting platform directly beside runnable Python & Pine Script code.",
+    badge: "Open Slot · $350/wk",
+    ctaText: "Book Sidebar Slot",
+    href: "/sponsor?plan=card#book",
     accent: "indigo",
   },
   {
     id: "broker-slot",
-    name: "Alpaca Trading API",
+    name: "Brokerage & Execution Partner Slot",
     tagline:
-      "Commission-free US stock & ETF paper trading and automated Python execution.",
-    badge: "Sponsor Slot Open",
-    ctaText: "Book This Slot ($350/wk)",
-    href: "/sponsor#book",
+      "Ideal for US stock/ETF brokers, API trading platforms, and charting tools targeting active self-directed investors.",
+    badge: "Open Slot · $350/wk",
+    ctaText: "Reserve Partner Slot",
+    href: "/sponsor?plan=card#book",
     accent: "amber",
   },
 ];
@@ -45,7 +45,7 @@ export const SPONSOR_PACKAGES = [
     description:
       "Prime above-the-fold placement across the homepage directory and every individual strategy detail page.",
     features: [
-      "100% share of voice across all strategy pages",
+      "100% share of voice across all 60+ strategy pages",
       "Custom brand logo, 1-line pitch & direct CTA button",
       "Dofollow sponsor attribution link",
       "Weekly click & impression summary report",
@@ -73,12 +73,12 @@ export const SPONSOR_PACKAGES = [
     name: "Weekly Quant Brief Sponsorship",
     price: "$400",
     cadence: "/ issue",
-    slotsPerWeek: "1 sponsor per Sunday",
+    slotsPerWeek: "1 sponsor per week",
     description:
       "Dedicated top-of-email feature sent to systematic traders, Python quants, and self-directed US ETF investors.",
     features: [
       "150-word native write-up + banner image + CTA",
-      "Sent every Sunday before US market open",
+      "Sent every weekend before Monday US market open",
       "Archived permanently on the website",
       "Bundle 4 issues for 15% off",
     ],
