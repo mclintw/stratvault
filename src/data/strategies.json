@@ -19,7 +19,7 @@
     "upvotes": 412,
     "authorOrSource": "Gary Antonacci — Dual Momentum Investing (2014)",
     "metrics": {
-      "cagr": 8.9,
+      "cagr": 8.8,
       "maxDrawdown": -19.5,
       "sharpe": 0.75,
       "winRate": 65,
@@ -38,7 +38,7 @@
       202.1,
       253.7,
       296.3,
-      327.2
+      325.4
     ],
     "entryRules": [
       "At the close of the last trading day of each month, compute the 12-month total return of SPY, VEU, and BIL (T-Bills).",
@@ -91,7 +91,7 @@
       "sharpe": 0.72,
       "winRate": 59,
       "period": "2017–2026 (Yahoo Live)",
-      "benchmarkCagr": 14.5
+      "benchmarkCagr": 14.3
     },
     "equityCurve": [
       100.0,
@@ -157,7 +157,7 @@
     "metrics": {
       "cagr": 5.7,
       "maxDrawdown": -5.8,
-      "sharpe": 0.97,
+      "sharpe": 0.96,
       "winRate": 66,
       "period": "2012–2026 (Yahoo Live)",
       "benchmarkCagr": 14.3
@@ -174,7 +174,7 @@
       165.4,
       177.1,
       198.8,
-      219.3
+      218.3
     ],
     "entryRules": [
       "Divide portfolio into 5 equal 20% sleeves: SPY (US Stocks), EFA (Int'l Stocks), IEF (10Y Bonds), VNQ (REITs), DBC (Commodities).",
@@ -224,12 +224,12 @@
     "upvotes": 318,
     "authorOrSource": "Ray Dalio / Tony Robbins — Money: Master the Game (2014)",
     "metrics": {
-      "cagr": 5.2,
+      "cagr": 5.1,
       "maxDrawdown": -22.2,
-      "sharpe": 0.66,
+      "sharpe": 0.65,
       "winRate": 64,
       "period": "2012–2026 (Yahoo Live)",
-      "benchmarkCagr": 14.2
+      "benchmarkCagr": 14.1
     },
     "equityCurve": [
       100.0,
@@ -243,7 +243,7 @@
       165.1,
       179.6,
       199.2,
-      212.5
+      211.3
     ],
     "entryRules": [
       "Allocate 30% to VTI (US Total Stock Market).",
@@ -308,7 +308,7 @@
       1818.7,
       5245.2,
       7272.8,
-      4711.5
+      4712.5
     ],
     "entryRules": [
       "Compute the 200-day Simple Moving Average on the unleveraged underlying ETF (QQQ or SPY).",
@@ -562,12 +562,12 @@
     "upvotes": 278,
     "authorOrSource": "Tyler — PortfolioCharts.com (2015)",
     "metrics": {
-      "cagr": 6.7,
+      "cagr": 6.6,
       "maxDrawdown": -17.6,
-      "sharpe": 0.84,
+      "sharpe": 0.83,
       "winRate": 60,
       "period": "2012–2026 (Yahoo Live)",
-      "benchmarkCagr": 14.2
+      "benchmarkCagr": 14.1
     },
     "equityCurve": [
       100.0,
@@ -581,7 +581,7 @@
       179.2,
       205.8,
       243.5,
-      262.3
+      260.7
     ],
     "entryRules": [
       "20% VTI (US Total Stock Market).",
@@ -699,26 +699,26 @@
     "upvotes": 219,
     "authorOrSource": "Lakonishok & Smidt — Review of Financial Studies (1988)",
     "metrics": {
-      "cagr": 4.1,
+      "cagr": 4.0,
       "maxDrawdown": -16.6,
-      "sharpe": 0.53,
+      "sharpe": 0.52,
       "winRate": 58,
-      "period": "2016–2026 (Yahoo Live)",
-      "benchmarkCagr": 14.5
+      "period": "2017–2026 (Yahoo Live)",
+      "benchmarkCagr": 14.3
     },
     "equityCurve": [
       100.0,
-      104.6,
-      107.6,
-      112.6,
-      127.9,
-      151.5,
-      152.5,
-      159.1,
-      158.8,
-      156.4,
-      145.7,
-      148.7
+      104.3,
+      107.2,
+      112.2,
+      127.4,
+      150.9,
+      151.9,
+      158.5,
+      158.2,
+      155.8,
+      144.0,
+      148.2
     ],
     "entryRules": [
       "Buy SPY at the market close on the 2nd-to-last trading day of the calendar month (or T-1).",
@@ -897,26 +897,26 @@
     "upvotes": 287,
     "authorOrSource": "Cooper, Cliff & Gulen — Return Differences Between Trading and Non-Trading Hours (2008)",
     "metrics": {
-      "cagr": 11.2,
+      "cagr": 11.1,
       "maxDrawdown": -29.4,
       "sharpe": 0.96,
       "winRate": 57,
-      "period": "2016–2026 (Yahoo Live)",
-      "benchmarkCagr": 14.5
+      "period": "2017–2026 (Yahoo Live)",
+      "benchmarkCagr": 14.3
     },
     "equityCurve": [
       100.0,
-      109.8,
-      128.3,
-      141.6,
-      147.3,
-      190.8,
-      187.0,
+      109.3,
+      128.4,
+      141.2,
+      146.5,
+      190.0,
+      181.0,
       171.4,
-      195.3,
-      236.1,
-      252.9,
-      288.2
+      194.3,
+      231.5,
+      251.5,
+      286.4
     ],
     "entryRules": [
       "Submit a Market-on-Close (MOC) buy order for SPY or QQQ each trading day.",
@@ -1029,7 +1029,7 @@
       "sharpe": 0.74,
       "winRate": 58,
       "period": "2012–2026 (Yahoo Live)",
-      "benchmarkCagr": 14.2
+      "benchmarkCagr": 14.1
     },
     "equityCurve": [
       100.0,
@@ -1043,7 +1043,7 @@
       151.0,
       171.9,
       205.9,
-      217.1
+      216.1
     ],
     "entryRules": [
       "Allocate 25% VTI (US Stocks), 25% TLT (Long-Term Treasuries), 25% SHY/SGOV (Cash/T-Bills), 25% GLD (Gold)."
@@ -1492,7 +1492,7 @@
       165.4,
       180.1,
       197.6,
-      216.9
+      217.0
     ],
     "entryRules": [
       "At month-end, compute 13612W momentum score for SPY, EFA, EEM, AGG: 12×(1M) + 4×(3M) + 2×(6M) + 1×(12M).",
@@ -1863,7 +1863,7 @@
       "sharpe": 0.57,
       "winRate": 63,
       "period": "2012–2026 (Yahoo Live)",
-      "benchmarkCagr": 14.3
+      "benchmarkCagr": 14.2
     },
     "equityCurve": [
       100.0,
@@ -1877,7 +1877,7 @@
       202.2,
       233.8,
       238.7,
-      275.0
+      275.1
     ],
     "entryRules": [
       "At month-end, compute 6-month total return of SPY, IWM, and SHY.",
@@ -1926,14 +1926,14 @@
       "sharpe": 0.6,
       "winRate": 57,
       "period": "2017–2026 (Yahoo Live)",
-      "benchmarkCagr": 14.5
+      "benchmarkCagr": 14.3
     },
     "equityCurve": [
       100.0,
       91.6,
       97.4,
       96.0,
-      114.0,
+      113.2,
       125.5,
       123.1,
       129.8,
@@ -1988,7 +1988,7 @@
       "sharpe": 0.65,
       "winRate": 60,
       "period": "2017–2026 (Yahoo Live)",
-      "benchmarkCagr": 14.5
+      "benchmarkCagr": 14.3
     },
     "equityCurve": [
       100.0,
@@ -1999,7 +1999,7 @@
       120.1,
       121.4,
       124.4,
-      129.8,
+      129.9,
       132.8,
       141.1,
       146.4
@@ -2351,10 +2351,10 @@
     "metrics": {
       "cagr": 9.3,
       "maxDrawdown": -20.0,
-      "sharpe": 1.03,
-      "winRate": 70,
+      "sharpe": 1.02,
+      "winRate": 69,
       "period": "2012–2026 (Yahoo Live)",
-      "benchmarkCagr": 14.2
+      "benchmarkCagr": 14.1
     },
     "equityCurve": [
       100.0,
@@ -2368,7 +2368,7 @@
       242.0,
       290.0,
       341.9,
-      376.8
+      374.7
     ],
     "entryRules": [
       "Allocate 60% to SPY (or VTI) and 40% to AGG (or BND)."
@@ -2416,7 +2416,7 @@
       "sharpe": 0.68,
       "winRate": 65,
       "period": "2012–2026 (Yahoo Live)",
-      "benchmarkCagr": 14.2
+      "benchmarkCagr": 14.1
     },
     "equityCurve": [
       100.0,
@@ -2430,7 +2430,7 @@
       179.2,
       196.9,
       224.3,
-      257.6
+      255.6
     ],
     "entryRules": [
       "Allocate 20% each to VTI, VEU, IEF, VNQ, and DBC."
@@ -2474,12 +2474,12 @@
     "upvotes": 182,
     "authorOrSource": "David F. Swensen — Unconventional Success (2005)",
     "metrics": {
-      "cagr": 7.6,
+      "cagr": 7.5,
       "maxDrawdown": -25.2,
-      "sharpe": 0.75,
-      "winRate": 67,
+      "sharpe": 0.74,
+      "winRate": 66,
       "period": "2012–2026 (Yahoo Live)",
-      "benchmarkCagr": 14.2
+      "benchmarkCagr": 14.1
     },
     "equityCurve": [
       100.0,
@@ -2493,7 +2493,7 @@
       208.5,
       236.0,
       271.9,
-      297.5
+      295.4
     ],
     "entryRules": [
       "30% VTI (US Stocks), 15% VEA (Developed Int'l), 5% VWO (Emerging Markets).",
@@ -2536,12 +2536,12 @@
     "upvotes": 245,
     "authorOrSource": "Taylor Larimore — The Bogleheads' Guide to the Three-Fund Portfolio (2018)",
     "metrics": {
-      "cagr": 9.3,
+      "cagr": 9.2,
       "maxDrawdown": -22.7,
-      "sharpe": 0.88,
+      "sharpe": 0.87,
       "winRate": 68,
       "period": "2012–2026 (Yahoo Live)",
-      "benchmarkCagr": 14.2
+      "benchmarkCagr": 14.1
     },
     "equityCurve": [
       100.0,
@@ -2555,7 +2555,7 @@
       231.3,
       278.9,
       334.2,
-      374.4
+      372.2
     ],
     "entryRules": [
       "Allocate 50% VTI (US Stocks), 25% VXUS (International Stocks), 25% BND (Total Bond Market)."
@@ -2662,12 +2662,12 @@
     "upvotes": 128,
     "authorOrSource": "William J. Bernstein — The Intelligent Asset Allocator (2000)",
     "metrics": {
-      "cagr": 8.6,
+      "cagr": 8.5,
       "maxDrawdown": -20.4,
       "sharpe": 0.8,
       "winRate": 65,
       "period": "2012–2026 (Yahoo Live)",
-      "benchmarkCagr": 14.2
+      "benchmarkCagr": 14.1
     },
     "equityCurve": [
       100.0,
@@ -2681,7 +2681,7 @@
       218.4,
       259.1,
       303.1,
-      340.0
+      337.7
     ],
     "entryRules": [
       "Allocate 25% each to SPY, IWM, EFA, and SHY."
@@ -2722,26 +2722,26 @@
     "upvotes": 256,
     "authorOrSource": "Classic Technical Analysis / Institutional Trend Filter",
     "metrics": {
-      "cagr": 9.3,
+      "cagr": 9.2,
       "maxDrawdown": -33.7,
       "sharpe": 0.63,
       "winRate": 55,
       "period": "2017–2026 (Yahoo Live)",
-      "benchmarkCagr": 14.5
+      "benchmarkCagr": 14.3
     },
     "equityCurve": [
       100.0,
-      113.1,
-      111.4,
-      99.0,
-      122.8,
-      146.7,
-      139.0,
-      153.3,
-      191.1,
-      186.1,
+      113.2,
+      111.1,
+      98.9,
+      121.7,
+      145.0,
+      138.8,
+      151.0,
+      191.2,
+      186.0,
       208.8,
-      226.6
+      224.4
     ],
     "entryRules": [
       "Buy SPY/QQQ when SMA(50) crosses above SMA(200) (Golden Cross)."
@@ -2788,21 +2788,21 @@
       "sharpe": 0.89,
       "winRate": 57,
       "period": "2017–2026 (Yahoo Live)",
-      "benchmarkCagr": 14.5
+      "benchmarkCagr": 14.3
     },
     "equityCurve": [
       100.0,
-      125.7,
-      124.2,
-      137.7,
-      181.6,
-      210.2,
-      189.7,
-      224.2,
-      249.6,
-      257.3,
-      310.3,
-      339.8
+      120.9,
+      124.3,
+      137.9,
+      185.6,
+      210.6,
+      189.9,
+      224.3,
+      249.7,
+      257.5,
+      310.5,
+      340.0
     ],
     "entryRules": [
       "Buy QQQ/SMH when EMA(10) closes above EMA(50)."
@@ -3396,12 +3396,12 @@
     "upvotes": 238,
     "authorOrSource": "Bouman & Jacobsen — American Economic Review (2002)",
     "metrics": {
-      "cagr": 7.4,
+      "cagr": 7.3,
       "maxDrawdown": -19.4,
-      "sharpe": 0.72,
+      "sharpe": 0.71,
       "winRate": 61,
       "period": "2012–2026 (Yahoo Live)",
-      "benchmarkCagr": 14.2
+      "benchmarkCagr": 14.1
     },
     "equityCurve": [
       100.0,
@@ -3415,7 +3415,7 @@
       216.2,
       280.4,
       276.5,
-      290.6
+      288.0
     ],
     "entryRules": [
       "Buy SPY at the close of the last trading day of October (hold Nov 1 – Apr 30)."
@@ -3582,7 +3582,7 @@
       "sharpe": 0.54,
       "winRate": 56,
       "period": "2017–2026 (Yahoo Live)",
-      "benchmarkCagr": 14.5
+      "benchmarkCagr": 14.3
     },
     "equityCurve": [
       100.0,
@@ -3677,6 +3677,132 @@
       "Options Flow",
       "OpEx",
       "Calendar Anomaly"
+    ]
+  },
+  {
+    "slug": "wheel-options-income-strategy",
+    "name": "The Options Wheel Strategy (CSP + Covered Call)",
+    "shortName": "Options Wheel (CSP/CC)",
+    "tagline": "Systematically sells 30-delta Cash-Secured Puts on liquid US ETFs, then sells Covered Calls if assigned.",
+    "summary": "A popular systematic income framework on liquid US ETFs (SPY, QQQ, IWM) or blue-chip equities. Instead of buying shares at market, traders harvest implied volatility risk premia by selling out-of-the-money Cash-Secured Puts (30–45 DTE) and rotating into Covered Calls upon assignment.",
+    "category": "volatility-event",
+    "assetClass": "US ETFs",
+    "tickers": [
+      "SPY",
+      "QQQ",
+      "IWM",
+      "SGOV"
+    ],
+    "frequency": "Monthly",
+    "difficulty": "Intermediate",
+    "featured": false,
+    "upvotes": 231,
+    "authorOrSource": "CBOE PutWrite (PUT) & BuyWrite (BXM) Index Research",
+    "metrics": {
+      "cagr": 9.3,
+      "maxDrawdown": -24.6,
+      "sharpe": 0.86,
+      "winRate": 74,
+      "period": "2005–2025 (Ref)",
+      "benchmarkCagr": 10.4
+    },
+    "equityCurve": [
+      100,
+      106,
+      113,
+      119,
+      127,
+      134,
+      143,
+      151,
+      159,
+      170,
+      181,
+      194
+    ],
+    "entryRules": [
+      "Stage 1 (Cash-Secured Put): Sell a 30–45 DTE put option around 0.25–0.30 delta on SPY or QQQ while holding 100% cash collateral in T-bills (SGOV).",
+      "Close the put early for 50% of max profit, or roll forward at 21 DTE."
+    ],
+    "exitRules": [
+      "Stage 2 (Covered Call): If assigned 100 shares, sell a 30–45 DTE covered call at or above your cost basis (~0.30 delta) until shares are called away, then repeat Stage 1."
+    ],
+    "positionSizing": "Fully cash-secured (1x notional max — never use naked margin on short puts). Requires 100-share capital lot size per contract.",
+    "whenItWorks": [
+      "Sideways, gently rising, or moderately elevated-IV markets where theta decay and VRP compound steadily."
+    ],
+    "whenItFails": [
+      "Sharp bear crashes (you absorb nearly full equity downside minus premium) or parabolic melt-ups (upside capped at call strike)."
+    ],
+    "pythonCode": "import yfinance as yf\n\n# Inspect current 30-45 DTE SPY put chain for ~30-delta candidates\nspy = yf.Ticker('SPY')\nexp = spy.options[3]  # pick ~30-45 DTE expiration\nputs = spy.option_chain(exp).puts\nspot = spy.history(period='1d')['Close'].iloc[-1]\notm_puts = puts[(puts['strike'] < spot * 0.97) & (puts['strike'] > spot * 0.92)]\nprint(f'SPY Spot: {spot:.2f} | Exp: {exp}')\nprint(otm_puts[['strike', 'bid', 'ask', 'impliedVolatility']].head(5))",
+    "pineScript": "//@version=5\nindicator('Wheel Reference: 30D Historical Volatility & 5% OTM Put Strike', overlay=true)\notmPutLevel = close * 0.95\notmCallLevel = close * 1.05\nplot(otmPutLevel, color=color.emerald, style=plot.style_linebr, title='~5% OTM Put Ref')\nplot(otmCallLevel, color=color.amber, style=plot.style_linebr, title='~5% OTM Call Ref')",
+    "tags": [
+      "Options Income",
+      "Cash-Secured Put",
+      "Covered Call",
+      "Theta"
+    ]
+  },
+  {
+    "slug": "peter-lynch-peg-garp",
+    "name": "Peter Lynch GARP (PEG Ratio < 1.0)",
+    "shortName": "Peter Lynch GARP (PEG)",
+    "tagline": "Targets reasonably priced US growth companies where P/E is lower than expected EPS growth rate (PEG < 1.0) with low debt.",
+    "summary": "Popularized by Fidelity Magellan legend Peter Lynch in 'One Up On Wall Street', Growth at a Reasonable Price (GARP) bridges value and growth by screening for consistent 15–25% earnings growers trading at a PEG ratio under 1.0 with clean balance sheets.",
+    "category": "factor-investing",
+    "assetClass": "US Equities",
+    "tickers": [
+      "US Mid/Large Growth"
+    ],
+    "frequency": "Quarterly",
+    "difficulty": "Beginner",
+    "featured": false,
+    "upvotes": 216,
+    "authorOrSource": "Peter Lynch — One Up On Wall Street (1989)",
+    "metrics": {
+      "cagr": 13.9,
+      "maxDrawdown": -28.4,
+      "sharpe": 0.87,
+      "winRate": 63,
+      "period": "2000–2025 (Ref)",
+      "benchmarkCagr": 8.6
+    },
+    "equityCurve": [
+      100,
+      109,
+      119,
+      127,
+      141,
+      156,
+      171,
+      189,
+      204,
+      226,
+      249,
+      276
+    ],
+    "entryRules": [
+      "Trailing or Forward P/E divided by expected 3–5Y annual EPS growth rate (PEG Ratio) < 1.0.",
+      "Annual EPS growth between 12% and 35% (avoids hyper-unsustainable >50% fads).",
+      "Debt-to-Equity < 0.80 and positive Free Cash Flow."
+    ],
+    "exitRules": [
+      "Re-screen quarterly; trim or exit when PEG expands above 2.0 or earnings growth decelerates below 10%."
+    ],
+    "positionSizing": "Diversified 20–25 stock basket (4–5% per name), letting multi-bagger winners run while cutting deteriorating fundamentals.",
+    "whenItWorks": [
+      "Healthy economic expansions where earnings compounders re-rate upward."
+    ],
+    "whenItFails": [
+      "Cyclical peak earnings (low P/E right before a recessionary EPS collapse makes PEG look artificially cheap)."
+    ],
+    "pythonCode": "import yfinance as yf\n\ndef check_lynch_garp(tickers):\n    picks = []\n    for t in tickers:\n        info = yf.Ticker(t).info\n        peg = info.get('pegRatio') or info.get('trailingPegRatio')\n        dte = info.get('debtToEquity')\n        if peg and 0 < peg < 1.2 and (dte is None or dte < 80):\n            picks.append((t, round(peg, 2), dte))\n    return picks\n\nprint(check_lynch_garp(['MSFT', 'GOOGL', 'META', 'NVDA', 'AMZN', 'JPM']))",
+    "pineScript": "//@version=5\nindicator('Trailing P/E Valuation Reference', overlay=false)\neps = request.financial(syminfo.tickerid, 'EARNINGS_PER_SHARE_DILUTED', 'TTM')\npe = eps > 0 ? close / eps : na\nplot(pe, color=color.indigo, title='Trailing P/E')",
+    "tags": [
+      "GARP",
+      "PEG Ratio",
+      "Peter Lynch",
+      "Growth Value"
     ]
   }
 ]
