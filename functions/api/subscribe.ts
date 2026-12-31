@@ -1,4 +1,10 @@
+interface KVNamespaceLike {
+  get(key: string): Promise<string | null>;
+  put(key: string, value: string): Promise<void>;
+}
+
 interface Env {
+  STRATVAULT_DATA?: KVNamespaceLike;
   BEEHIIV_API_KEY?: string;
   BEEHIIV_PUBLICATION_ID?: string;
 }
@@ -15,6 +21,27 @@ export async function onRequestPost(context: { request: Request; env: Env }) {
       );
     }
 
+    const now = new Date().toISOString();
+
+    // Persist directly to Cloudflare KV (STRATVAULT_DATA)
+    if (context.env.STRATVAULT_DATA) {
+      await context.env.STRATVAULT_DATA.put(
+        `sub:${email}`,
+        JSON.stringify({ email, createdAt: now, source: "stratvault.leadhigh.ai" })
+      );
+
+      const rawIndex = await context.env.STRATVAULT_DATA.get("subscribers:index");
+      const list: string[] = rawIndex ? JSON.parse(rawIndex) : [];
+      if (!list.includes(email)) {
+        list.push(email);
+        await context.env.STRATVAULT_DATA.put(
+          "subscribers:index",
+          JSON.stringify(list)
+        );
+      }
+    }
+
+    // Optional Beehiiv forwarding if configured later
     if (context.env.BEEHIIV_API_KEY && context.env.BEEHIIV_PUBLICATION_ID) {
       await fetch(
         `https://api.beehiiv.com/v2/publications/${context.env.BEEHIIV_PUBLICATION_ID}/subscriptions`,
@@ -33,7 +60,7 @@ export async function onRequestPost(context: { request: Request; env: Env }) {
       );
     }
 
-    return Response.json({ ok: true });
+    return Response.json({ ok: true, stored: Boolean(context.env.STRATVAULT_DATA) });
   } catch {
     return Response.json(
       { error: "Unable to process subscription right now." },
