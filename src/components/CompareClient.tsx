@@ -1,7 +1,6 @@
 "use client";
 
-import { useMemo, useState } from "react";
-import { useSearchParams, useRouter } from "next/navigation";
+import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import {
   GitCompareArrows,
@@ -41,32 +40,31 @@ const PRESETS = [
 ];
 
 export function CompareClient({ strategies }: { strategies: Strategy[] }) {
-  const searchParams = useSearchParams();
-  const router = useRouter();
-
-  const initialSlugs = useMemo(() => {
-    const param = searchParams.get("s");
-    if (param) {
-      const uniqueValid = Array.from(
-        new Set(
-          param
-            .split(",")
-            .filter((slug) => strategies.some((s) => s.slug === slug))
-        )
-      ).slice(0, 3);
-      if (uniqueValid.length >= 2) return uniqueValid;
-      if (uniqueValid.length === 1) {
-        const second =
-          strategies.find((s) => s.slug !== uniqueValid[0])?.slug ??
-          uniqueValid[0];
-        return [uniqueValid[0], second];
-      }
-    }
-    return ["dual-momentum-gem", "all-weather-portfolio"];
-  }, [searchParams, strategies]);
-
-  const [selectedSlugs, setSelectedSlugs] = useState<string[]>(initialSlugs);
+  const [selectedSlugs, setSelectedSlugs] = useState<string[]>([
+    "dual-momentum-gem",
+    "all-weather-portfolio",
+  ]);
   const [copied, setCopied] = useState(false);
+
+  useEffect(() => {
+    const param = new URLSearchParams(window.location.search).get("s");
+    if (!param) return;
+    const uniqueValid = Array.from(
+      new Set(
+        param
+          .split(",")
+          .filter((slug) => strategies.some((s) => s.slug === slug))
+      )
+    ).slice(0, 3);
+    if (uniqueValid.length >= 2) {
+      setSelectedSlugs(uniqueValid);
+    } else if (uniqueValid.length === 1) {
+      const second =
+        strategies.find((s) => s.slug !== uniqueValid[0])?.slug ??
+        uniqueValid[0];
+      setSelectedSlugs([uniqueValid[0], second]);
+    }
+  }, [strategies]);
 
   const selected = useMemo(
     () =>
@@ -80,7 +78,7 @@ export function CompareClient({ strategies }: { strategies: Strategy[] }) {
     setSelectedSlugs(next);
     const params = new URLSearchParams();
     params.set("s", next.join(","));
-    router.replace(`/compare?${params.toString()}`, { scroll: false });
+    window.history.replaceState(null, "", `/compare?${params.toString()}`);
   }
 
   function handleSelectChange(index: number, newSlug: string) {

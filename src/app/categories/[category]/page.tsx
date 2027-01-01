@@ -1,4 +1,3 @@
-import { Suspense } from "react";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import type { Metadata } from "next";
@@ -63,16 +62,10 @@ export default async function CategoryPage({
       </div>
 
       <div className="mt-8">
-        <Suspense
-          fallback={
-            <div className="h-96 animate-pulse rounded-2xl bg-zinc-100" />
-          }
-        >
-          <DirectoryClient
-            strategies={allStrategies}
-            initialCategory={meta.id as StrategyCategoryId}
-          />
-        </Suspense>
+        <DirectoryClient
+          strategies={allStrategies}
+          initialCategory={meta.id as StrategyCategoryId}
+        />
       </div>
     </div>
   );

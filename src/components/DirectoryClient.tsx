@@ -1,7 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
-import { useRouter, useSearchParams, usePathname } from "next/navigation";
+import { useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import {
   Search,
@@ -77,34 +76,45 @@ export function DirectoryClient({
   strategies,
   initialCategory = "all",
 }: DirectoryClientProps) {
-  const searchParams = useSearchParams();
-  const router = useRouter();
-  const pathname = usePathname();
-
-  const [query, setQuery] = useState(() => searchParams.get("q") ?? "");
-  const [category, setCategory] = useState<StrategyCategoryId | "all">(() => {
-    const param = searchParams.get("cat");
-    if (param && CATEGORIES.some((c) => c.id === param)) {
-      return param as StrategyCategoryId;
-    }
-    return initialCategory;
-  });
-  const [difficulty, setDifficulty] = useState<DifficultyLevel | "all">(
-    () => (searchParams.get("diff") as DifficultyLevel | "all") || "all"
+  const [query, setQuery] = useState("");
+  const [category, setCategory] = useState<StrategyCategoryId | "all">(
+    initialCategory
   );
-  const [frequency, setFrequency] = useState<RebalanceFrequency | "all">(
-    () => (searchParams.get("freq") as RebalanceFrequency | "all") || "all"
-  );
-  const [dataFilter, setDataFilter] = useState<DataFilter>(
-    () => (searchParams.get("data") === "yahoo" ? "yahoo" : "all")
-  );
-  const [sortBy, setSortBy] = useState<SortKey>(
-    () => (searchParams.get("sort") as SortKey) || "popular"
-  );
+  const [difficulty, setDifficulty] = useState<DifficultyLevel | "all">("all");
+  const [frequency, setFrequency] = useState<RebalanceFrequency | "all">("all");
+  const [dataFilter, setDataFilter] = useState<DataFilter>("all");
+  const [sortBy, setSortBy] = useState<SortKey>("popular");
   const [visibleCount, setVisibleCount] = useState(18);
+  const hydrated = useRef(false);
+
+  // Hydrate filters from URL on client mount without triggering Next.js SSR Suspense bailout
+  useEffect(() => {
+    const sp = new URLSearchParams(window.location.search);
+    const q = sp.get("q");
+    if (q) setQuery(q);
+    const cat = sp.get("cat");
+    if (cat && CATEGORIES.some((c) => c.id === cat)) {
+      setCategory(cat as StrategyCategoryId);
+    }
+    const diff = sp.get("diff") as DifficultyLevel | null;
+    if (diff && ["Beginner", "Intermediate", "Advanced"].includes(diff)) {
+      setDifficulty(diff);
+    }
+    const freq = sp.get("freq") as RebalanceFrequency | null;
+    if (freq && ["Intraday", "Daily", "Weekly", "Monthly", "Quarterly", "Annual"].includes(freq)) {
+      setFrequency(freq);
+    }
+    if (sp.get("data") === "yahoo") setDataFilter("yahoo");
+    const sort = sp.get("sort") as SortKey | null;
+    if (sort && ["popular", "cagr", "drawdown", "sharpe"].includes(sort)) {
+      setSortBy(sort);
+    }
+    hydrated.current = true;
+  }, []);
 
   // Sync active filters to URL so Back button & shared URLs preserve state
   useEffect(() => {
+    if (!hydrated.current) return;
     const params = new URLSearchParams();
     if (query.trim()) params.set("q", query.trim());
     if (category !== initialCategory && category !== "all") params.set("cat", category);
@@ -114,9 +124,9 @@ export function DirectoryClient({
     if (sortBy !== "popular") params.set("sort", sortBy);
 
     const qs = params.toString();
-    const target = qs ? `${pathname}?${qs}` : pathname;
-    router.replace(target, { scroll: false });
-  }, [query, category, difficulty, frequency, dataFilter, sortBy, initialCategory, pathname, router]);
+    const target = qs ? `${window.location.pathname}?${qs}` : window.location.pathname;
+    window.history.replaceState(null, "", target);
+  }, [query, category, difficulty, frequency, dataFilter, sortBy, initialCategory]);
 
   // Base list after search, difficulty, frequency, and dataSource (used for dynamic category counts!)
   const baseFiltered = useMemo(() => {

@@ -1,7 +1,6 @@
 "use client";
 
-import { Suspense, useEffect, useState } from "react";
-import { useSearchParams } from "next/navigation";
+import { useEffect, useState } from "react";
 import {
   Check,
   Sparkles,
@@ -13,18 +12,17 @@ import {
 } from "lucide-react";
 import { SPONSOR_PACKAGES } from "@/data/sponsors";
 
-function SponsorContent() {
-  const searchParams = useSearchParams();
+export default function SponsorPage() {
   const [selectedPkg, setSelectedPkg] = useState("banner");
   const [booked, setBooked] = useState(false);
   const [loading, setLoading] = useState(false);
 
   useEffect(() => {
-    const plan = searchParams.get("plan");
+    const plan = new URLSearchParams(window.location.search).get("plan");
     if (plan && SPONSOR_PACKAGES.some((p) => p.id === plan)) {
       setSelectedPkg(plan);
     }
-  }, [searchParams]);
+  }, []);
 
   async function handleCheckout(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
@@ -321,15 +319,5 @@ function SponsorContent() {
         )}
       </section>
     </div>
-  );
-}
-
-export default function SponsorPage() {
-  return (
-    <Suspense
-      fallback={<div className="mx-auto max-w-6xl px-4 py-12 text-sm text-zinc-600">Loading sponsorship packages...</div>}
-    >
-      <SponsorContent />
-    </Suspense>
   );
 }

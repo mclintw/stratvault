@@ -1,4 +1,3 @@
-import { Suspense } from "react";
 import { getAllStrategies, getDirectoryStats } from "@/lib/strategies";
 import { HOMEPAGE_SPONSOR } from "@/data/sponsors";
 import { NewsletterBox } from "@/components/NewsletterBox";
@@ -74,13 +73,7 @@ export default function HomePage() {
 
       {/* Main Interactive Directory */}
       <section className="mt-8">
-        <Suspense
-          fallback={
-            <div className="h-96 animate-pulse rounded-2xl bg-zinc-100" />
-          }
-        >
-          <DirectoryClient strategies={strategies} />
-        </Suspense>
+        <DirectoryClient strategies={strategies} />
       </section>
     </div>
   );

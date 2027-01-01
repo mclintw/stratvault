@@ -1,4 +1,3 @@
-import { Suspense } from "react";
 import type { Metadata } from "next";
 import { getAllStrategies } from "@/lib/strategies";
 import { CompareClient } from "@/components/CompareClient";
@@ -28,13 +27,7 @@ export default function ComparePage() {
       </div>
 
       <div className="mt-8">
-        <Suspense
-          fallback={
-            <div className="h-96 animate-pulse rounded-2xl bg-zinc-100" />
-          }
-        >
-          <CompareClient strategies={strategies} />
-        </Suspense>
+        <CompareClient strategies={strategies} />
       </div>
     </div>
   );

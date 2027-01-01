@@ -90,25 +90,30 @@ def summarize_returns(rets: list[float], periods_per_year: float, start_year: st
     active_rets = [r for r in rets if abs(r) > 1e-9]
     win_rate = (sum(1 for r in active_rets if r > 0) / len(active_rets) * 100.0) if active_rets else 50.0
 
-    step = (len(equity) - 1) / 11.0
-    indices = sorted(set([round(i * step) for i in range(12)]))
-    # Preserve exact max-drawdown trough point so the chart always reflects Max Drawdown
+    # Sample 16 points AND preserve BOTH the exact max-drawdown peak AND trough
+    # so the underwater drawdown chart always hits the exact reported Max Drawdown.
+    step = (len(equity) - 1) / 15.0
+    indices = sorted(set([round(i * step) for i in range(16)]))
+
     peak_so_far = equity[0]
+    peak_so_far_idx = 0
     worst_dd = 0.0
+    best_peak_idx = 0
     trough_idx = 0
     for idx_e, val in enumerate(equity):
         if val > peak_so_far:
             peak_so_far = val
+            peak_so_far_idx = idx_e
         dd = val / peak_so_far - 1.0
         if dd < worst_dd:
             worst_dd = dd
+            best_peak_idx = peak_so_far_idx
             trough_idx = idx_e
-    if trough_idx not in indices:
-        # Replace closest interior sample point with exact trough
-        interior = [x for x in indices if 0 < x < len(equity) - 1]
-        closest = min(interior, key=lambda x: abs(x - trough_idx))
-        indices[indices.index(closest)] = trough_idx
-        indices.sort()
+
+    for must_idx in (best_peak_idx, trough_idx):
+        if must_idx not in indices:
+            indices.append(must_idx)
+    indices = sorted(set(indices))
     curve = [round(equity[i], 1) for i in indices]
 
     return {
